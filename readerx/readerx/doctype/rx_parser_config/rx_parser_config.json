@@ -1,0 +1,185 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-10-15 18:03:11.165132",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "scope_section",
+  "column_break_szko",
+  "company",
+  "supplier",
+  "column_break_vixz",
+  "doc_kind",
+  "is_active",
+  "detection_section",
+  "keywords_any",
+  "keywords_all",
+  "header_regex_json",
+  "layout_type",
+  "column_hints_json",
+  "targets_section",
+  "target_parent_doctype",
+  "target_child_doctype",
+  "target_child_parentfield",
+  "mappings_section",
+  "parent_field_map_json",
+  "child_field_map_json",
+  "template_section",
+  "template_name",
+  "template_file"
+ ],
+ "fields": [
+  {
+   "fieldname": "scope_section",
+   "fieldtype": "Section Break",
+   "label": "Scope"
+  },
+  {
+   "default": "1",
+   "fieldname": "column_break_szko",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "label": "Supplier",
+   "options": "Supplier"
+  },
+  {
+   "fieldname": "column_break_vixz",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "doc_kind",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Doc Kind",
+   "options": "RX Document Kind",
+   "reqd": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "label": "Is Active"
+  },
+  {
+   "fieldname": "detection_section",
+   "fieldtype": "Section Break",
+   "label": "Detection"
+  },
+  {
+   "fieldname": "keywords_any",
+   "fieldtype": "Small Text",
+   "label": "Keywords Any"
+  },
+  {
+   "fieldname": "keywords_all",
+   "fieldtype": "Small Text",
+   "label": "Keywords All"
+  },
+  {
+   "fieldname": "header_regex_json",
+   "fieldtype": "Long Text",
+   "label": "Header Regex Json"
+  },
+  {
+   "fieldname": "layout_type",
+   "fieldtype": "Select",
+   "label": "Layout Type",
+   "options": "auto\nmatrix\nrow_based"
+  },
+  {
+   "fieldname": "column_hints_json",
+   "fieldtype": "Long Text",
+   "label": "Column Hints Json"
+  },
+  {
+   "fieldname": "targets_section",
+   "fieldtype": "Section Break",
+   "label": "Targets"
+  },
+  {
+   "fieldname": "target_parent_doctype",
+   "fieldtype": "Link",
+   "label": "Target Parent Doctype",
+   "options": "DocType"
+  },
+  {
+   "fieldname": "target_child_doctype",
+   "fieldtype": "Link",
+   "label": "Target Child Doctype",
+   "options": "DocType"
+  },
+  {
+   "fieldname": "target_child_parentfield",
+   "fieldtype": "Data",
+   "label": "Target Child Parent Field"
+  },
+  {
+   "fieldname": "mappings_section",
+   "fieldtype": "Section Break",
+   "label": "Mappings"
+  },
+  {
+   "fieldname": "parent_field_map_json",
+   "fieldtype": "Long Text",
+   "label": "Parent Field Map Json"
+  },
+  {
+   "fieldname": "child_field_map_json",
+   "fieldtype": "Long Text",
+   "label": "Child Field Map Json"
+  },
+  {
+   "fieldname": "template_section",
+   "fieldtype": "Section Break",
+   "label": "Template"
+  },
+  {
+   "fieldname": "template_name",
+   "fieldtype": "Data",
+   "label": "Template Name"
+  },
+  {
+   "fieldname": "template_file",
+   "fieldtype": "Attach",
+   "label": "Template File"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-10-15 18:22:43.300603",
+ "modified_by": "Administrator",
+ "module": "ReaderX",
+ "name": "RX Parser Config",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

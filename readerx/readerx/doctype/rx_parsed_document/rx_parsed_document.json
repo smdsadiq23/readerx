@@ -1,0 +1,123 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "naming_series:",
+ "creation": "2025-10-15 18:40:54.792177",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "company",
+  "supplier",
+  "doc_kind",
+  "doc_kind_code",
+  "parser_used",
+  "status",
+  "source_pdf",
+  "generated_excel",
+  "raw_json",
+  "rows"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Naming Series",
+   "options": "RXD-.YYYY.-.#####"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "label": "Supplier",
+   "options": "Supplier"
+  },
+  {
+   "fieldname": "doc_kind",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Doc Kind",
+   "options": "RX Document Kind",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "doc_kind.doc_kind_code",
+   "fieldname": "doc_kind_code",
+   "fieldtype": "Data",
+   "label": "Doc Kind Code",
+   "read_only": 1
+  },
+  {
+   "fieldname": "parser_used",
+   "fieldtype": "Data",
+   "label": "Parser Used",
+   "read_only": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Queued\nProcessing\nComplete\nFailed"
+  },
+  {
+   "fieldname": "source_pdf",
+   "fieldtype": "Attach",
+   "in_list_view": 1,
+   "label": "Source PDF",
+   "reqd": 1
+  },
+  {
+   "fieldname": "generated_excel",
+   "fieldtype": "Attach",
+   "label": "Generated Excel",
+   "read_only": 1
+  },
+  {
+   "fieldname": "raw_json",
+   "fieldtype": "Long Text",
+   "label": "Raw Json",
+   "read_only": 1
+  },
+  {
+   "fieldname": "rows",
+   "fieldtype": "Table",
+   "label": "Rows",
+   "options": "RX Parsed Row",
+   "read_only": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-10-15 19:00:46.348617",
+ "modified_by": "Administrator",
+ "module": "ReaderX",
+ "name": "RX Parsed Document",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
