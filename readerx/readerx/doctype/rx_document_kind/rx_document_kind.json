@@ -1,6 +1,7 @@
 {
  "actions": [],
  "allow_rename": 1,
+ "autoname": "prompt",
  "creation": "2025-10-15 17:56:11.940652",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -26,10 +27,11 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-15 18:01:54.738128",
+ "modified": "2025-10-15 20:15:05.009855",
  "modified_by": "Administrator",
  "module": "ReaderX",
  "name": "RX Document Kind",
+ "naming_rule": "Set by user",
  "owner": "Administrator",
  "permissions": [
   {

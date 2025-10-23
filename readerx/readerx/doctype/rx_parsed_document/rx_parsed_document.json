@@ -8,23 +8,21 @@
  "field_order": [
   "naming_series",
   "company",
-  "supplier",
   "doc_kind",
   "doc_kind_code",
-  "parser_used",
+  "parsing_config",
   "status",
   "source_pdf",
   "generated_excel",
+  "parser_used",
   "raw_json",
+  "section_manual",
+  "manual_parent_values",
+  "manual_child_values",
+  "section_rows",
   "rows"
  ],
  "fields": [
-  {
-   "fieldname": "naming_series",
-   "fieldtype": "Select",
-   "label": "Naming Series",
-   "options": "RXD-.YYYY.-.#####"
-  },
   {
    "fieldname": "company",
    "fieldtype": "Link",
@@ -34,16 +32,10 @@
    "reqd": 1
   },
   {
-   "fieldname": "supplier",
-   "fieldtype": "Link",
-   "label": "Supplier",
-   "options": "Supplier"
-  },
-  {
    "fieldname": "doc_kind",
    "fieldtype": "Link",
    "in_list_view": 1,
-   "label": "Doc Kind",
+   "label": "Document Kind",
    "options": "RX Document Kind",
    "reqd": 1
   },
@@ -51,16 +43,19 @@
    "fetch_from": "doc_kind.doc_kind_code",
    "fieldname": "doc_kind_code",
    "fieldtype": "Data",
-   "label": "Doc Kind Code",
+   "label": "Document Kind Code",
    "read_only": 1
   },
   {
-   "fieldname": "parser_used",
-   "fieldtype": "Data",
-   "label": "Parser Used",
-   "read_only": 1
+   "fieldname": "parsing_config",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Format",
+   "options": "RX Parsing Config",
+   "reqd": 1
   },
   {
+   "default": "Queued",
    "fieldname": "status",
    "fieldtype": "Select",
    "label": "Status",
@@ -80,23 +75,59 @@
    "read_only": 1
   },
   {
+   "fieldname": "parser_used",
+   "fieldtype": "Data",
+   "label": "Parser Used",
+   "read_only": 1
+  },
+  {
    "fieldname": "raw_json",
    "fieldtype": "Long Text",
-   "label": "Raw Json",
+   "label": "Meta/Debug JSON",
    "read_only": 1
+  },
+  {
+   "fieldname": "section_manual",
+   "fieldtype": "Section Break",
+   "label": "Manual Values"
+  },
+  {
+   "fieldname": "manual_parent_values",
+   "fieldtype": "Table",
+   "label": "Manual Parent Values",
+   "options": "RX Manual Value"
+  },
+  {
+   "fieldname": "manual_child_values",
+   "fieldtype": "Table",
+   "label": "Manual Child Values",
+   "options": "RX Manual Value"
+  },
+  {
+   "fieldname": "section_rows",
+   "fieldtype": "Section Break",
+   "label": "Parsed Rows"
   },
   {
    "fieldname": "rows",
    "fieldtype": "Table",
    "label": "Rows",
-   "options": "RX Parsed Row",
+   "options": "RX Parsed Row"
+  },
+  {
+   "default": "RXD.-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Naming Series",
+   "options": "RXD.-.YYYY.-.#####",
    "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-15 19:00:46.348617",
+ "modified": "2025-10-23 13:23:56.984655",
  "modified_by": "Administrator",
  "module": "ReaderX",
  "name": "RX Parsed Document",

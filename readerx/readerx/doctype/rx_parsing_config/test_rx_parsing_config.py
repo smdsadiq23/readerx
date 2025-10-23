@@ -5,5 +5,5 @@
 from frappe.tests.utils import FrappeTestCase
 
 
-class TestRXParserConfig(FrappeTestCase):
+class TestRXParsingConfig(FrappeTestCase):
 	pass

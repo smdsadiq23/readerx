@@ -1,0 +1,41 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-10-23 11:52:43.983427",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "hint_key",
+  "hint_value"
+ ],
+ "fields": [
+  {
+   "fieldname": "hint_key",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Hint Key",
+   "reqd": 1
+  },
+  {
+   "fieldname": "hint_value",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Hint Value"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2025-10-23 12:09:08.609301",
+ "modified_by": "Administrator",
+ "module": "ReaderX",
+ "name": "RX Column Hint Row",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

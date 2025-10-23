@@ -1,0 +1,126 @@
+{
+  "actions": [],
+  "allow_rename": 1,
+  "creation": "2025-10-22 11:19:24.277092",
+  "doctype": "DocType",
+  "engine": "InnoDB",
+  "field_order": [
+    "doc_kind",
+    "company",
+    "version",
+    "is_active",
+    "header_regex_json",
+    "parent_field_map_json",
+    "child_field_map_json",
+    "notes"
+  ],
+  "fields": [
+    {
+      "fieldname": "doc_kind",
+      "fieldtype": "Link",
+      "options": "RX Document Kind",
+      "label": "Document Kind",
+      "reqd": 1
+    },
+    {
+      "fieldname": "company",
+      "fieldtype": "Link",
+      "options": "Company",
+      "label": "Company"
+    },
+    {
+      "fieldname": "version",
+      "fieldtype": "Int",
+      "label": "Version",
+      "default": "1"
+    },
+    {
+      "fieldname": "is_active",
+      "fieldtype": "Check",
+      "label": "Active",
+      "default": "1"
+    },
+
+    {
+      "fieldname": "section_regex",
+      "fieldtype": "Section Break",
+      "label": "Header Regex"
+    },
+    {
+      "fieldname": "header_regex_rows",
+      "fieldtype": "Table",
+      "options": "RX Header Regex Row",
+      "label": "Header Regex Rows"
+    },
+
+    {
+      "fieldname": "section_map_parent",
+      "fieldtype": "Section Break",
+      "label": "Parent Field Map"
+    },
+    {
+      "fieldname": "parent_map_rows",
+      "fieldtype": "Table",
+      "options": "RX Parent Map Row",
+      "label": "Parent Map Rows"
+    },
+
+    {
+      "fieldname": "section_map_child",
+      "fieldtype": "Section Break",
+      "label": "Child Field Map"
+    },
+    {
+      "fieldname": "child_map_rows",
+      "fieldtype": "Table",
+      "options": "RX Child Map Row",
+      "label": "Child Map Rows"
+    },
+
+    {
+      "fieldname": "section_defaults",
+      "fieldtype": "Section Break",
+      "label": "Manual Defaults"
+    },
+    {
+      "fieldname": "manual_parent_default_rows",
+      "fieldtype": "Table",
+      "options": "RX Manual Parent Default Row",
+      "label": "Manual Parent Defaults"
+    },
+    {
+      "fieldname": "manual_child_default_rows",
+      "fieldtype": "Table",
+      "options": "RX Manual Child Default Row",
+      "label": "Manual Child Defaults"
+    },
+
+    { "fieldname": "notes", "fieldtype": "Small Text", "label": "Notes" }
+  ],
+  "grid_page_length": 50,
+  "index_web_pages_for_search": 1,
+  "links": [],
+  "modified": "2025-10-22 11:26:43.145881",
+  "modified_by": "Administrator",
+  "module": "ReaderX",
+  "name": "RX Taxonomy Mapping",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 1,
+      "write": 1
+    }
+  ],
+  "row_format": "Dynamic",
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": []
+}

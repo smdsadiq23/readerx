@@ -5,5 +5,5 @@
 from frappe.model.document import Document
 
 
-class RXParserConfig(Document):
+class RXExportHeaderRow(Document):
 	pass
