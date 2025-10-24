@@ -189,6 +189,48 @@
     "parent": "SO-Format-brand-1",
     "parentfield": "column_hint_rows",
     "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "text_fallback.header_match",
+    "hint_value": "Color/Size",
+    "parent": "SO-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "text_fallback.total_key",
+    "hint_value": "Total",
+    "parent": "SO-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "rowid.cleanup_patterns",
+    "hint_value": "[\"^.*?Qty\\\\]\\\\s*\"]",
+    "parent": "SO-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "color.cleanup_patterns",
+    "hint_value": "[\"^.*?Qty\\\\]\\\\s*\"]",
+    "parent": "SO-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "color.extract_regex",
+    "hint_value": "[\"(?:^|\\\\])\\\\s*(?P<color>[A-Za-z][A-Za-z\\\\s/\\\\-()]{1,})$\"]",
+    "parent": "SO-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "color.trailing_alpha_regex",
+    "hint_value": "(?P<color>[A-Za-z][A-Za-z\\\\s/\\\\-()]{1,})$",
+    "parent": "SO-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
    }
   ],
   "company": "CognitionX Logic India Private Limited",
