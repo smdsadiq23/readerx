@@ -1,0 +1,10 @@
+[
+ {
+  "description": "Sales Order",
+  "doc_kind_code": "SO",
+  "docstatus": 0,
+  "doctype": "RX Document Kind",
+  "modified": "2025-10-23 18:16:56.579776",
+  "name": "Sales Order"
+ }
+]

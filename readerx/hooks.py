@@ -242,3 +242,15 @@ app_license = "mit"
 # 	"Logging DocType Name": 30  # days to retain logs
 # }
 
+fixtures = [
+    # --- ReaderX master config ---
+    # Document kinds you actually use (SO, etc.)
+    {"dt": "RX Document Kind", "filters": [["doc_kind_code", "in", ["SO"]]]},
+
+    # Parsing Config for this format (child rows come along automatically)
+    {"dt": "RX Parsing Config", "filters": [["name", "in", ["SO-Format-brand-1"]]]},
+
+    # Taxonomy Mapping for this format (with all child rows)
+    # (company and doc kind are in the record; we still filter by name to be precise)
+    {"dt": "RX Taxonomy Mapping", "filters": [["name", "in", ["SO-GENERIC-brand-1"]]]},
+]

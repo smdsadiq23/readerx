@@ -1,10 +1,11 @@
 # apps/readerx/readerx/parsers/so.py
-import re
+import json, re
 from datetime import datetime
-from typing import List, Dict, Optional
-
+from typing import List, Dict, Optional, Any
 from readerx.parsers.base import BaseParser
 
+
+# ---------- helpers ----------
 def _norm_date(s: Optional[str], in_fmt: str, out_fmt: str) -> Optional[str]:
     if not s:
         return None
@@ -13,366 +14,392 @@ def _norm_date(s: Optional[str], in_fmt: str, out_fmt: str) -> Optional[str]:
     except Exception:
         return s.strip()
 
-def _find_idx(headers: List[str], synonyms: List[str]) -> Optional[int]:
-    L = [h.strip().lower() for h in headers]
-    for syn in synonyms:
-        for i, h in enumerate(L):
-            if syn.lower() in h:
-                return i
-    return None
 
-def _to_number(s: str, rx: Optional[re.Pattern]) -> Optional[float]:
+def _truthy(v: Any) -> bool:
+    return str(v).strip().lower() in {"1", "true", "yes", "y"}
+
+
+def _as_list(v: Any) -> List[str]:
+    if v is None:
+        return []
+    if isinstance(v, list):
+        return [str(x) for x in v]
+    if isinstance(v, str):
+        # try JSON array
+        try:
+            j = json.loads(v)
+            if isinstance(j, list):
+                return [str(x) for x in j]
+        except Exception:
+            pass
+        # csv fallback
+        return [x.strip() for x in v.split(",") if x.strip()]
+    return [str(v)]
+
+
+def _get(h: Dict[str, Any], key: str, default=None):
+    if key in h:
+        return h[key]
+    if "." in key:
+        parts = key.split(".")
+        cur = h
+        ok = True
+        for p in parts:
+            if not isinstance(cur, dict) or p not in cur:
+                ok = False
+                break
+            cur = cur[p]
+        if ok:
+            return cur
+        grp, leaf = key.split(".", 1)
+        grp_val = h.get(grp)
+        if isinstance(grp_val, dict) and leaf in grp_val:
+            return grp_val[leaf]
+    return default
+
+
+def _get_list(h: Dict[str, Any], key: str) -> List[str]:
+    return _as_list(_get(h, key, None))
+
+
+def _to_number(s: str, primary_rx: Optional[re.Pattern], fallback_rx: Optional[re.Pattern]) -> Optional[float]:
     if not s:
         return None
     t = s.strip()
+    for rx in (primary_rx, fallback_rx):
+        if rx:
+            m = rx.search(t)
+            if m:
+                t = (m.group(1) if m.lastindex else m.group(0))
+                break
+    t = t.replace(",", "").replace(" ", "")
     if not t:
         return None
-    if rx:
-        m = rx.search(t)
-        if not m:
-            # looser pass (digits + separators)
-            m = re.search(r"([0-9][0-9,.\s]*)", t)
-            if not m:
-                return None
-        t = m.group(1)
-    t = t.replace(",", "").replace(" ", "")
     try:
         return float(t)
     except Exception:
         return None
 
-def _truthy(v) -> bool:
-    return str(v).strip().lower() in {"1","true","yes","y"}
 
+def _detect_labels_from_header(lines: List[str]) -> List[str]:
+    """Find a line like 'Color/Size ... Total' and return tokens in between."""
+    for ln in lines:
+        s = (ln or "").strip()
+        low = s.lower()
+        if "color/size" in low and "total" in low:
+            s_clean = re.sub(r"\[[^\]]*\]", "", s)
+            toks = s_clean.split()
+            csi = toti = None
+            for i, t in enumerate(toks):
+                if t.lower().startswith("color/size"):
+                    csi = i
+                if t.lower() == "total":
+                    toti = i
+                    break
+            if csi is not None and toti is not None and toti > csi + 1:
+                return toks[csi + 1 : toti]
+    return []
+
+
+def _merge_wrapped_lines(lines: List[str], need_nums: int, num_token: str, lookahead: int = 2) -> List[str]:
+    """
+    Join lines that belong to the same row (when PDF text wraps).
+    We try to ensure each logical row has at least 'need_nums' numbers.
+    """
+    if need_nums <= 0:
+        return lines
+    NUM_RX = re.compile(rf"({num_token})")
+    out = []
+    i = 0
+    N = len(lines)
+
+    while i < N:
+        cur = lines[i]
+        cur_nums = len(list(NUM_RX.finditer(cur)))
+        if cur_nums >= need_nums:
+            out.append(cur)
+            i += 1
+            continue
+
+        merged = cur
+        consumed = 0
+        for k in range(1, lookahead + 1):
+            if i + k >= N:
+                break
+            candidate = merged + " " + lines[i + k]
+            cand_nums = len(list(NUM_RX.finditer(candidate)))
+            merged = candidate
+            if cand_nums >= need_nums:
+                consumed = k
+                break
+
+        out.append(merged)
+        i += consumed + 1
+    return out
+
+
+# ---------- parser ----------
 class SOParser(BaseParser):
     key = "so"
 
     def parse(self, pdf_path: str, cfg: dict) -> dict:
+        hints: Dict[str, Any] = cfg.get("column_hints_json") or {}
         header_rx: Dict[str, str] = cfg.get("header_regex_json") or {}
-        hints: Dict = cfg.get("column_hints_json") or {}
-
-        # Hints
-        table_header_match: str = (hints.get("table_header_match") or "Color/Size")
-        header_aliases = hints.get("header_aliases") or []
-        if isinstance(header_aliases, str):
-            header_aliases = [t.strip() for t in header_aliases.split(",") if t.strip()]
-
-        prefer_text_fallback = _truthy(hints.get("prefer_text_fallback"))  # << NEW
-
-        in_fmt: str = hints.get("input_date_format") or "%d/%m/%Y"
-        out_fmt: str = hints.get("output_date_format") or "%Y-%m-%d"
-        ignored_labels = set([x.lower() for x in (hints.get("ignored_labels") or [])])
 
         # Output keys
-        out_keys = hints.get("output_keys") or {}
-        key_color = out_keys.get("color", "color")
-        key_size  = out_keys.get("size",  "Size")   # we emit Size
-        key_qty   = out_keys.get("qty",   "Line Item Quantity")
+        out_keys = _get(hints, "output_keys", {}) or {}
+        key_color = _get(out_keys, "color", "color")
+        key_size = _get(out_keys, "size", "Size")
+        key_qty = _get(out_keys, "qty", "Line Item Quantity")
 
-        # Regex hints / style extraction
-        row_rx = hints.get("regex") or {}
-        if not row_rx and "regex_style_no" in hints:
-            row_rx = {"style_no": hints["regex_style_no"]}
+        # Dates
+        in_fmt = _get(hints, "input_date_format", "%d/%m/%Y")
+        out_fmt = _get(hints, "output_date_format", "%Y-%m-%d")
 
-        # Row split regex from config (STYLE - COLOR - TAIL)
-        row_split_pat = None
-        if isinstance(hints.get("regex"), dict):
-            row_split_pat = hints["regex"].get("row_split")
-        if not row_split_pat:
-            row_split_pat = hints.get("row_split_regex")
-        ROW_SPLIT_RX = re.compile(row_split_pat, flags=re.I) if row_split_pat else None
+        # Ignore tokens (from config only)
+        ignored_tokens = [t.lower() for t in _get_list(hints, "ignored_labels")]
 
-        # Matrix / table hints
-        matrix = hints.get("matrix") or {}
-        row_id_col_hint = (matrix.get("row_id_col") or "color").lower()
-        size_col_regex = matrix.get("size_col_regex") or r"^(?:\d{1,3}|XS|S|M|L|XL|XXL|3XL|2-3|3/4yrs|\d+/\d+YRS)$"
-        size_col_aliases: List[str] = matrix.get("size_col_aliases") or []
-        qty_clean_rx = re.compile(matrix.get("qty_clean_regex") or r"([0-9.,]+)")
+        # Split regex & enforcement
+        row_split_pat = _get(hints, "regex.row_split") or (_get(hints, "regex", {}) or {}).get("row_split")
+        SPLIT = re.compile(row_split_pat, re.I) if row_split_pat else None
+        must_match_split = _truthy(_get(hints, "rowid.must_match_split", "0"))
 
-        try:
-            import pdfplumber
-        except ImportError:
-            raise
+        # Number token & hints
+        NUM = _get(hints, "number_token_regex", r"\d+(?:,\d{3})*(?:\.\d+)?")
 
-        full_text_parts: List[str] = []
-        tables_all: List[List[List[str]]] = []
+        size_labels = _get_list(hints, "text_fallback.size_labels")
+        line_rx_str = _get(hints, "text_fallback.line_regex")
+        allow_autodetect = _truthy(_get(hints, "text_fallback.allow_autodetect", "1"))
 
-        def _extract_tables(page):
-            t1 = page.extract_tables(table_settings={
-                "vertical_strategy": "lines",
-                "horizontal_strategy": "lines",
-                "intersection_x_tolerance": 5,
-                "intersection_y_tolerance": 5,
-                "snap_tolerance": 3,
-                "min_words_vertical": 1,
-                "min_words_horizontal": 1,
-            }) or []
-            t2 = page.extract_tables(table_settings={
-                "vertical_strategy": "text",
-                "horizontal_strategy": "text",
-                "text_x_tolerance": 2,
-                "text_y_tolerance": 2,
-                "intersection_x_tolerance": 5,
-                "intersection_y_tolerance": 5,
-            }) or []
-            return t1 + t2
+        has_total = _truthy(_get(hints, "row_total.has_total", "1"))  # NEW: allow rows without a 'Total' column
 
+        # normalize any provided line_regex numbers by literal replacement
+        if isinstance(line_rx_str, str) and line_rx_str.strip():
+            for v in [
+                r"\d{1,3}(?:,\d{3})*", r"\\d{1,3}(?:,\\d{3})*",
+                r"\d{1,3}(?:,\d{3})*(?:\.\d+)?", r"\\d{1,3}(?:,\\d{3})*(?:\.\\d+)?",
+            ]:
+                if v in line_rx_str:
+                    line_rx_str = line_rx_str.replace(v, NUM)
+        LINE_RX = re.compile(line_rx_str, re.I) if isinstance(line_rx_str, str) and line_rx_str.strip() else None
+
+        # qty cleaning
+        qty_primary = re.compile(_get(hints, "matrix.qty_clean_regex", r"([0-9.,]+)"), re.I)
+        qfb = _get(hints, "qty.fallback_regex")
+        qty_fallback = re.compile(qfb, re.I) if isinstance(qfb, str) else None
+
+        # tolerance
+        tol = None
+        if _get(hints, "row_total.tolerance") is not None:
+            try: tol = float(_get(hints, "row_total.tolerance"))
+            except Exception: tol = None
+
+        # read PDF text
+        import pdfplumber
+        texts: List[str] = []
         with pdfplumber.open(pdf_path) as pdf:
-            for page in pdf.pages:
-                txt = page.extract_text() or ""
-                full_text_parts.append(txt)
+            for p in pdf.pages:
+                texts.append(p.extract_text() or "")
+        full_text = "\n".join(texts)
+        lines_all = [(ln or "").strip() for ln in full_text.splitlines()]
+        nonempty_lines = [ln for ln in lines_all if ln]
 
-                if not prefer_text_fallback:  # only bother if we intend to try table mode
-                    markers = [m for m in [table_header_match, *header_aliases] if m]
-                    words = page.extract_words() or []
-                    header_tops = [w["top"] for w in words if any(m.lower() in (w.get("text") or "").lower() for m in markers)]
-
-                    if header_tops:
-                        top_y = max(min(header_tops) - 8, 0)
-                        band = page.crop((0, top_y, page.width, page.height - 8))
-                        tables = _extract_tables(band)
-                    else:
-                        tables = _extract_tables(page)
-
-                    for tbl in (tables or []):
-                        clean = [[(c or "").strip() for c in (row or [])] for row in (tbl or [])]
-                        if clean and any(any(cell for cell in row) for row in clean):
-                            tables_all.append(clean)
-
-        full_text = "\n".join(full_text_parts)
-
-        # -------- Header extraction --------
+        # meta via header regex
         meta: Dict[str, Optional[str]] = {}
-        for key, pat in (header_rx or {}).items():
-            if not pat:
-                meta[key] = None
-                continue
-            m = re.search(pat, full_text, flags=re.I)
+        for k, pat in (header_rx or {}).items():
+            try: m = re.search(pat, full_text, re.I)
+            except re.error: m = None
             if not m:
-                meta[key] = None
-                continue
-            val = m.group(1) if m.lastindex else m.group(0)
-            meta[key] = _norm_date(val, in_fmt, out_fmt) if key in {"transaction_date","posting_date","delivery_date","shipment_date"} else val.strip()
+                meta[k] = None
+            else:
+                val = m.group(1) if m.lastindex else m.group(0)
+                meta[k] = (_norm_date(val, in_fmt, out_fmt)
+                           if k in {"transaction_date","posting_date","delivery_date","shipment_date"}
+                           else val.strip())
 
-        # -------- Matrix extraction (tables) --------
+        # candidate lines (ignore tokens)
+        data_lines: List[str] = []
+        if ignored_tokens:
+            for s in nonempty_lines:
+                low = s.lower()
+                if any(tok in low for tok in ignored_tokens):
+                    continue
+                data_lines.append(s)
+        else:
+            data_lines = nonempty_lines
+
+        # determine size labels or at least n_sizes
+        try:
+            n_sizes = int(_get(hints, "text_fallback.n_sizes", 0))
+        except Exception:
+            n_sizes = 0
+
+        if not size_labels and allow_autodetect:
+            auto = _detect_labels_from_header(nonempty_lines)
+            if auto:
+                size_labels = auto
+                n_sizes = len(size_labels)
+
+        # If we still don't know n_sizes, infer from first plausible data row
+        if not n_sizes:
+            num_rx = re.compile(rf"({NUM})")
+            for s in data_lines:
+                nums = list(num_rx.finditer(s))
+                if not nums:
+                    continue
+                # try with total
+                if has_total and len(nums) >= 2:
+                    # require at least sizes + total; we can't know exact count yet → try 4..10
+                    for guess in range(10, 2, -1):
+                        if len(nums) >= (guess + 1):  # sizes + total
+                            n_sizes = guess
+                            break
+                    if n_sizes:
+                        break
+                else:
+                    # no total present; take 3..10
+                    for guess in range(10, 2, -1):
+                        if len(nums) >= guess:
+                            n_sizes = guess
+                            break
+                    if n_sizes:
+                        break
+
+        # If labels still empty but n_sizes known, we run by position (labels will be whatever header says, if any)
+        # merge wrapped lines BEFORE parsing (need sizes + total = n_sizes + has_total)
+        join_wrapped = _truthy(_get(hints, "text_fallback.join_wrapped_lines", "1"))
+        try:
+            lookahead = int(_get(hints, "text_fallback.wrap_merge_window", 2))
+        except Exception:
+            lookahead = 2
+        need_numbers = n_sizes + (1 if has_total else 0)
+        if join_wrapped and n_sizes:
+            data_lines = _merge_wrapped_lines(data_lines, need_numbers, NUM, lookahead)
+
+        # If LINE_RX not provided, synthesize one for n_sizes (+ optional total)
+        if not LINE_RX and n_sizes > 0:
+            parts = [rf"^(?P<rowid>\D.*?\S)"]
+            for i in range(1, n_sizes + 1):
+                parts.append(rf"\s+(?P<q{i}>{NUM})")
+            if has_total:
+                parts.append(rf"\s+(?P<tot>{NUM})")
+            parts.append(rf"\s*$")
+            try:
+                LINE_RX = re.compile("".join(parts), re.I)
+            except re.error:
+                LINE_RX = None
+
         rows: List[Dict] = []
-        size_header_rx = re.compile(size_col_regex, flags=re.I)
 
-        def push(color: str, size: str, qty_val: Optional[float], style: str = "", desc: str = ""):
-            if qty_val is None:
+        def push(color: str, size: str, qty: Optional[float], style: str = ""):
+            if qty is None or qty <= 0:
                 return
-            out = {
+            rows.append({
                 "item_code": style or "",
-                "desc": desc or style or "",
-                "qty": qty_val,
+                "desc": style or "",
+                "qty": qty,
                 "rate": None,
                 "warehouse": None,
                 "delivery_date": meta.get("delivery_date"),
                 key_color: color,
-                key_size: size,
-                key_qty: qty_val
-            }
-            rows.append(out)
+                key_size: size if size_labels else size,  # if no labels, we still fill with the header token when known
+                key_qty: qty,
+            })
 
-        def parse_matrix(table: List[List[str]]):
-            if not table or not table[0]:
-                return
-
-            # choose header row by scoring
-            hdr_idx, best = None, -1
-            for i, r in enumerate(table[:10]):
-                joined = " ".join(r).lower()
-                marker = (table_header_match and table_header_match.lower() in joined) or any(a.lower() in joined for a in header_aliases)
-                size_hits = sum(1 for h in r if size_header_rx.search(h or "") or (h or "").strip() in size_col_aliases)
-                score = (100 if marker else 0) + size_hits
-                if score > best:
-                    best, hdr_idx = score, i
-            if hdr_idx is None:
-                return
-
-            headers = [h.strip() for h in table[hdr_idx]]
-            idx_row_id = _find_idx(headers, ["color", "colour"]) if row_id_col_hint == "color" else _find_idx(headers, [row_id_col_hint])
-            if idx_row_id is None:
-                idx_row_id = 0
-
-            # size columns
-            size_cols = []
-            if size_col_aliases:
-                labset = set(a.strip() for a in size_col_aliases)
-                for i, h in enumerate(headers):
-                    if h.strip() in labset:
-                        size_cols.append(i)
-            else:
-                for i, h in enumerate(headers):
-                    if size_header_rx.search(h or ""):
-                        size_cols.append(i)
-            if not size_cols:
-                return
-
-            # optional style col
-            idx_style = _find_idx(headers, ["style", "item", "sku", "code"])
-
-            # NEW: detect a per-row Total column (to validate sum of sizes)
-            idx_total = _find_idx(headers, ["total", "total qty", "total quantity"])
-
-            for r in table[hdr_idx + 1:]:
-                if not any(r):
-                    continue
-                first = (r[0] or "").strip().lower()
-                if first in ignored_labels:
-                    continue
-                if any(tok in first for tok in ["total", "prepared by", "verified by", "approved by", "forwared by", "will conform"]):
-                    continue
-
-                def at(i: Optional[int]) -> str:
-                    return (r[i].strip() if (i is not None and i < len(r) and r[i] is not None) else "")
-
-                row_id_val = at(idx_row_id)
-                if not row_id_val:
-                    continue
-
-                # Style/Color from row id split
-                style_val = at(idx_style) if idx_style is not None else ""
-                color_from_rowid = None
-                if ROW_SPLIT_RX:
-                    msplit = ROW_SPLIT_RX.match(row_id_val)
-                    if msplit:
-                        if not style_val:
-                            style_val = (msplit.group("style") or "").strip()
-                        color_from_rowid = (msplit.group("color") or "").strip()
-
-                # collect qtys for size columns
-                qtys: List[Optional[float]] = []
-                labels: List[str] = []
-                for ci in size_cols:
-                    size_lbl = headers[ci] if ci < len(headers) else ""
-                    qtys.append(_to_number(at(ci), qty_clean_rx))
-                    labels.append(size_lbl)
-
-                # HARD GUARD A: ignore row if all qtys are 0/None
-                if not any(q for q in qtys if q is not None and q > 0):
-                    continue
-
-                # HARD GUARD B: if we have a Total cell, require sum(sizes) == total (±0.5)
-                if idx_total is not None:
-                    row_total = _to_number(at(idx_total), qty_clean_rx)
-                    if row_total is not None:
-                        sum_sizes = sum(q for q in qtys if q is not None)
-                        if abs(sum_sizes - row_total) > 0.5:
-                            # table extraction for this row is unreliable; skip it
-                            continue
-
-                # push only qty > 0
-                for size_lbl, q in zip(labels, qtys):
-                    if q is not None and q > 0:
-                        push(
-                            color=color_from_rowid or row_id_val,
-                            size=size_lbl,
-                            qty_val=q,
-                            style=style_val
-                        )
-
-        # only attempt table parsing if not forcing text fallback
-        if not prefer_text_fallback:
-            for t in tables_all:
-                try:
-                    parse_matrix(t)
-                except Exception:
-                    continue
-
-        # -------- Accurate text-based fallback --------
-        if not rows:
-            lines = full_text.splitlines()
-
-            # 1) locate header line (contains table_header_match and 'Total')
-            hdr_idx = None
-            for i, ln in enumerate(lines):
-                if table_header_match.lower() in ln.lower() and "total" in ln.lower():
-                    hdr_idx = i
-                    break
-
-            if hdr_idx is not None:
-                # 2) 4 size labels right before 'Total'
-                parts = lines[hdr_idx].split()
-                if "Total" in parts:
-                    tpos = parts.index("Total")
-                    size_labels = parts[tpos-4:tpos] if tpos >= 4 else []
-                else:
-                    size_labels = parts[-4:]
-
-                # 3) strict row regex: rowid + 4 sizes + total (all numeric)
-                row_re = re.compile(
-                    r"^(?P<rowid>.+?)\s+"
-                    r"(?P<q1>\d[\d,]*)\s+(?P<q2>\d[\d,]*)\s+(?P<q3>\d[\d,]*)\s+(?P<q4>\d[\d,]*)\s+(?P<tot>\d[\d,]*)\s*$"
-                )
-
-                for ln in lines[hdr_idx+1:]:
-                    low = ln.lower().strip()
-                    if not ln.strip():
-                        continue
-                    if low.startswith("total"):
-                        break
-                    if any(k in low for k in ["prepared by", "verified by", "approved by", "forwared by", "will conform"]):
-                        continue
-
-                    m = row_re.match(ln.strip())
-                    if not m:
-                        continue
-
-                    gd = m.groupdict()
-                    q1 = float(gd["q1"].replace(",", ""))
-                    q2 = float(gd["q2"].replace(",", ""))
-                    q3 = float(gd["q3"].replace(",", ""))
-                    q4 = float(gd["q4"].replace(",", ""))
-                    tot = float(gd["tot"].replace(",", ""))
-                    if (q1 + q2 + q3 + q4) <= 0:
-                        continue  # ignore all-zero row
-                    if abs((q1 + q2 + q3 + q4) - tot) > 0.5:
-                        continue  # mismatch -> ignore noisy line
-
-                    rowid = gd["rowid"].strip()
-                    style_val = ""
-                    color_val = rowid
-                    if ROW_SPLIT_RX:
-                        ms = ROW_SPLIT_RX.match(rowid)
-                        if ms:
-                            style_val = (ms.group("style") or "").strip()
-                            color_val = (ms.group("color") or "").strip()
-
-                    vals = [q1, q2, q3, q4]
-                    for lbl, q in zip(size_labels, vals):
-                        if q > 0:
-                            push(color=color_val, size=lbl, qty_val=q, style=style_val)
-
-        # -------- last-resort line-patterns --------
-        line_rx = (row_rx.get("line") or hints.get("regex_line"))
-        if not rows and line_rx:
-            rx = re.compile(line_rx, flags=re.I)
-            for ln in full_text.splitlines():
-                low = ln.lower()
-                if any(w in low for w in ["total", "prepared by", "verified by", "approved by", "will conform"]):
-                    continue
-                m = rx.search(ln)
+        # regex pass (strict)
+        if LINE_RX and n_sizes:
+            for s in data_lines:
+                m = LINE_RX.match(s)
                 if not m:
                     continue
                 gd = m.groupdict()
-                qty_val = _to_number(gd.get("qty", ""), qty_clean_rx)
-                if qty_val is not None and qty_val > 0:
-                    push(
-                        color=(gd.get("color") or "").strip(),
-                        size=(gd.get("size") or "").strip(),
-                        qty_val=qty_val,
-                        style=(gd.get("style") or gd.get("item") or "").strip()
-                    )
+                rowid = (gd.get("rowid") or "").strip()
+                if must_match_split and SPLIT and not SPLIT.match(rowid):
+                    continue
 
+                # extract qtys
+                qtys: List[Optional[float]] = []
+                for i in range(1, n_sizes + 1):
+                    qtys.append(_to_number(gd.get(f"q{i}", ""), qty_primary, qty_fallback))
+
+                if not any(q for q in qtys if q and q > 0):
+                    continue
+
+                if has_total and "tot" in gd and gd["tot"] is not None and tol is not None:
+                    total = _to_number(gd.get("tot", ""), qty_primary, qty_fallback)
+                    if total is not None:
+                        sum_sizes = sum(q for q in qtys if q)
+                        if abs(sum_sizes - total) > tol:
+                            continue
+
+                # style/color split (optional)
+                style = ""
+                color = rowid
+                if SPLIT:
+                    ms = SPLIT.match(rowid)
+                    if ms:
+                        style = (ms.group("style") or "").strip()
+                        color = (ms.group("color") or "").strip()
+                    elif must_match_split:
+                        continue
+
+                # use detected labels if present; else use positions as labels
+                labels = size_labels if size_labels else [f"SZ{i}" for i in range(1, n_sizes + 1)]
+                for lbl, q in zip(labels, qtys):
+                    if q and q > 0:
+                        push(color, lbl, q, style=style)
+
+        # last-N fallback (pure numeric slicing from end)
+        if not rows and n_sizes:
+            num_rx = re.compile(rf"({NUM})")
+            for s in data_lines:
+                its = list(num_rx.finditer(s))
+                need = n_sizes + (1 if has_total else 0)
+                if len(its) < need:
+                    continue
+
+                size_tokens = its[-need : -(1 if has_total else 0)] if has_total else its[-need:]
+                total_tok = its[-1] if has_total else None
+
+                try:
+                    sizes = [float(m.group(1).replace(",", "")) for m in size_tokens]
+                    total = float(total_tok.group(1).replace(",", "")) if total_tok else None
+                except Exception:
+                    continue
+
+                if sum(sizes) <= 0:
+                    continue
+                if has_total and tol is not None and total is not None and abs(sum(sizes) - total) > tol:
+                    continue
+
+                first_size_start = size_tokens[0].start()
+                rowid = s[:first_size_start].rstrip()
+
+                if must_match_split and SPLIT and not SPLIT.match(rowid):
+                    continue
+
+                style = ""
+                color = rowid
+                if SPLIT:
+                    ms = SPLIT.match(rowid)
+                    if ms:
+                        style = (ms.group("style") or "").strip()
+                        color = (ms.group("color") or "").strip()
+
+                labels = size_labels if size_labels else [f"SZ{i}" for i in range(1, n_sizes + 1)]
+                for lbl, q in zip(labels, sizes):
+                    if q > 0:
+                        push(color, lbl, q, style=style)
+
+        placeholder = _get(hints, "empty_rows_placeholder", "No matrix parsed.")
         if not rows:
             rows = [{
                 "item_code": "",
-                "desc": "No matrix parsed. Enable prefer_text_fallback=1 or tune headers.",
+                "desc": placeholder,
                 "qty": "",
                 key_color: "",
                 key_size: "",
-                key_qty: ""
+                key_qty: "",
             }]
 
         return {"meta": meta, "rows": rows}
