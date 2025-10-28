@@ -245,12 +245,12 @@ app_license = "mit"
 fixtures = [
     # --- ReaderX master config ---
     # Document kinds you actually use (SO, etc.)
-    {"dt": "RX Document Kind", "filters": [["doc_kind_code", "in", ["SO"]]]},
+    {"dt": "RX Document Kind", "filters": [["doc_kind_code", "in", ["SO", "item"]]]},
 
     # Parsing Config for this format (child rows come along automatically)
-    {"dt": "RX Parsing Config", "filters": [["name", "in", ["SO-Format-brand-1"]]]},
+    {"dt": "RX Parsing Config", "filters": [["name", "in", ["SO-Format-brand-1", "ITEM-Format-brand-1"]]]},
 
     # Taxonomy Mapping for this format (with all child rows)
     # (company and doc kind are in the record; we still filter by name to be precise)
-    {"dt": "RX Taxonomy Mapping", "filters": [["name", "in", ["SO-GENERIC-brand-1"]]]},
+    {"dt": "RX Taxonomy Mapping", "filters": [["name", "in", ["SO-GENERIC-brand-1", "ITEM-GENERIC-brand-1"]]]},
 ]

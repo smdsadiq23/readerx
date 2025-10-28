@@ -201,5 +201,222 @@
    }
   ],
   "version": 1
+ },
+ {
+  "child_map_rows": [
+   {
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "child_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "item_code",
+    "target_label": "Item Code"
+   },
+   {
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "child_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "item_name",
+    "target_label": "Item Name"
+   },
+   {
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "child_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "item_group",
+    "target_label": "Item Group"
+   },
+   {
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "child_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "stock_uom",
+    "target_label": "Default Unit of Measure"
+   },
+   {
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "child_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "brand",
+    "target_label": "Brand"
+   },
+   {
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "child_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "style_master",
+    "target_label": "Style Master"
+   },
+   {
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "child_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "is_manual_code_generation",
+    "target_label": "Is Manual Code Generation"
+   },
+   {
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "child_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "season",
+    "target_label": "Season"
+   },
+   {
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "child_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "construction_type",
+    "target_label": "Construction Type"
+   },
+   {
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "child_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "size_filter",
+    "target_label": "Size Filter"
+   },
+   {
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "child_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "size_standard",
+    "target_label": "Size Standard"
+   },
+   {
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "child_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "material_composition",
+    "target_label": "Material Composition"
+   },
+   {
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "child_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "colour_name",
+    "target_label": "Colour Name"
+   },
+   {
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "child_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "colour_code",
+    "target_label": "Colour Code"
+   },
+   {
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "child_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "gender",
+    "target_label": "Gender"
+   }
+  ],
+  "company": "CognitionX Logic India Private Limited",
+  "doc_kind": "Item",
+  "docstatus": 0,
+  "doctype": "RX Taxonomy Mapping",
+  "header_regex_rows": [
+   {
+    "key": "order_no",
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "header_regex_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "pattern": "Order\\s*No\\s*([A-Z0-9\\-]+)"
+   },
+   {
+    "key": "customer",
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "header_regex_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "pattern": "Customer\\s+Order\\s+Details\\s*\\r?\\n\\s*([^\\n]*?)\\s+Order\\s+No\\b"
+   },
+   {
+    "key": "style",
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "header_regex_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "pattern": "Style\\s*:\\s*(.+?)\\s+Production\\s+Qty"
+   },
+   {
+    "key": "garment_item",
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "header_regex_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "pattern": "Garment\\s*Item\\s*:\\s*([^\\r\\n]+?)(?=\\s*(?:Quantity\\b|Qty\\b|Production\\s+Qty\\b|$))"
+   }
+  ],
+  "is_active": 1,
+  "manual_child_default_rows": [
+   {
+    "fieldname": "is_manual_code_generation",
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "manual_child_default_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "value": "1"
+   }
+  ],
+  "manual_parent_default_rows": [
+   {
+    "fieldname": "item_group",
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "manual_parent_default_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "value": "Finished Goods"
+   },
+   {
+    "fieldname": "uom",
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "manual_parent_default_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "value": "Nos"
+   },
+   {
+    "fieldname": "season",
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "manual_parent_default_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "value": "WA"
+   },
+   {
+    "fieldname": "construction_type",
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "manual_parent_default_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "value": "Cut to Pack"
+   },
+   {
+    "fieldname": "size_filter",
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "manual_parent_default_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "value": "Apparel"
+   },
+   {
+    "fieldname": "size_standard",
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "manual_parent_default_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "value": "Asia"
+   },
+   {
+    "fieldname": "material_composition",
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "manual_parent_default_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "value": "100% Cotton"
+   }
+  ],
+  "modified": "2025-10-28 15:43:25",
+  "name": "ITEM-GENERIC-brand-1",
+  "notes": null,
+  "parent_map_rows": [
+   {
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "parent_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "garment_item",
+    "target_label": "Item Name"
+   }
+  ],
+  "version": 1
  }
 ]

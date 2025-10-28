@@ -220,14 +220,14 @@
    },
    {
     "hint_key": "color.extract_regex",
-    "hint_value": "[\"(?:^|\\\\])\\\\s*(?P<color>[A-Za-z][A-Za-z\\\\s/\\\\-()]{1,})$\"]",
+    "hint_value": "[\"(?:^|\\])\\s*(?P<color>[A-Za-z][A-Za-z\\s/\\-()]{1,})$\"]",
     "parent": "SO-Format-brand-1",
     "parentfield": "column_hint_rows",
     "parenttype": "RX Parsing Config"
    },
    {
     "hint_key": "color.trailing_alpha_regex",
-    "hint_value": "(?P<color>[A-Za-z][A-Za-z\\\\s/\\\\-()]{1,})$",
+    "hint_value": "(?P<color>[A-Za-z][A-Za-z\\s/\\-()]{1,})$",
     "parent": "SO-Format-brand-1",
     "parentfield": "column_hint_rows",
     "parenttype": "RX Parsing Config"
@@ -429,5 +429,247 @@
   "modified": "2025-10-23 13:46:29.834732",
   "name": "SO-Format-brand-1",
   "taxonomy": "SO-GENERIC-brand-1"
+ },
+ {
+  "column_hint_rows": [
+   {
+    "hint_key": "text_fallback.header_match",
+    "hint_value": "Color/Size",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "text_fallback.total_key",
+    "hint_value": "Total",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "text_fallback.join_wrapped_lines",
+    "hint_value": "1",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "input_date_format",
+    "hint_value": "%d/%m/%Y",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "output_date_format",
+    "hint_value": "%Y-%m-%d",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "regex.row_split",
+    "hint_value": "^\\s*(?P<style>[^-\\n]+)\\s*-\\s*(?P<color>[^-\\n]+)\\s*-\\s*(?P<tail>.+?)\\s*$",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "output_keys.color",
+    "hint_value": "colour_name",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "rowid.cleanup_patterns",
+    "hint_value": "[\"\\\\s*\\\\[Production Qty\\\\]\\\\s*$\"]",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "color.cleanup_patterns",
+    "hint_value": "[\"\\\\s*\\\\[Production Qty\\\\]\\\\s*$\"]",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "color.extract_regex",
+    "hint_value": "[\"(?:^|\\])\\s*(?P<color>[A-Za-z][A-Za-z\\s/\\-()]{1,})$\"]",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "color.trailing_alpha_regex",
+    "hint_value": "(?P<color>[A-Za-z][A-Za-z\\s/\\-()]{1,})$",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "ignored_labels",
+    "hint_value": "[\"color/size\",\"production qty\",\"prepared by\",\"verified by\",\"approved by\",\"forwared by\",\"total\"]",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "item.is_manual_code_generation",
+    "hint_value": "1",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "style.gender_regex",
+    "hint_value": "(?P<gender>BOYS?|GIRLS?|MEN(?:\\'S|S)?|WOMEN(?:\\'S|S)?|UNISEX)",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "text_fallback.wrap_merge_window",
+    "hint_value": "2",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "text_fallback.min_sizes",
+    "hint_value": "3",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "text_fallback.max_sizes",
+    "hint_value": "12",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   }
+  ],
+  "company": "CognitionX Logic India Private Limited",
+  "doc_kind": "Item",
+  "docstatus": 0,
+  "doctype": "RX Parsing Config",
+  "export_header_rows": [
+   {
+    "header_label": "Item Code",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "export_header_rows",
+    "parenttype": "RX Parsing Config",
+    "position": 1
+   },
+   {
+    "header_label": "Item Name",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "export_header_rows",
+    "parenttype": "RX Parsing Config",
+    "position": 2
+   },
+   {
+    "header_label": "Item Group",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "export_header_rows",
+    "parenttype": "RX Parsing Config",
+    "position": 3
+   },
+   {
+    "header_label": "Default Unit of Measure",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "export_header_rows",
+    "parenttype": "RX Parsing Config",
+    "position": 4
+   },
+   {
+    "header_label": "Brand",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "export_header_rows",
+    "parenttype": "RX Parsing Config",
+    "position": 5
+   },
+   {
+    "header_label": "Style Master",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "export_header_rows",
+    "parenttype": "RX Parsing Config",
+    "position": 6
+   },
+   {
+    "header_label": "Is Manual Code Generation",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "export_header_rows",
+    "parenttype": "RX Parsing Config",
+    "position": 7
+   },
+   {
+    "header_label": "Season",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "export_header_rows",
+    "parenttype": "RX Parsing Config",
+    "position": 8
+   },
+   {
+    "header_label": "Construction Type",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "export_header_rows",
+    "parenttype": "RX Parsing Config",
+    "position": 9
+   },
+   {
+    "header_label": "Size Filter",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "export_header_rows",
+    "parenttype": "RX Parsing Config",
+    "position": 10
+   },
+   {
+    "header_label": "Size Standard",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "export_header_rows",
+    "parenttype": "RX Parsing Config",
+    "position": 11
+   },
+   {
+    "header_label": "Material Composition",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "export_header_rows",
+    "parenttype": "RX Parsing Config",
+    "position": 12
+   },
+   {
+    "header_label": "Colour Name",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "export_header_rows",
+    "parenttype": "RX Parsing Config",
+    "position": 20
+   },
+   {
+    "header_label": "Colour Code",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "export_header_rows",
+    "parenttype": "RX Parsing Config",
+    "position": 21
+   },
+   {
+    "header_label": "Gender",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "export_header_rows",
+    "parenttype": "RX Parsing Config",
+    "position": 22
+   }
+  ],
+  "format_label": "brand-1",
+  "is_active": 1,
+  "keyword_rows": [],
+  "layout_type": "matrix",
+  "matrix_hint_rows": [],
+  "modified": "2025-10-28 18:26:52",
+  "name": "ITEM-Format-brand-1",
+  "taxonomy": "ITEM-GENERIC-brand-1"
  }
 ]

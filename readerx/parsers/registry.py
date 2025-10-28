@@ -1,8 +1,10 @@
 # readerx/parsers/registry.py
 from readerx.parsers.so import SOParser
+from readerx.parsers.item import ItemParser
 
 _PARSER_MAP = {
-    "so": SOParser(),  # Sales Order
+    "so": SOParser(),
+    "item": ItemParser()
 }
 
 def get_parser_for(doc_kind_code: str):

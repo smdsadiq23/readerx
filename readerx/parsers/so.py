@@ -2,6 +2,8 @@
 import json, re
 from datetime import datetime
 from typing import List, Dict, Optional, Any
+from html import unescape as _html_unescape
+
 from readerx.parsers.base import BaseParser
 
 # Frappe logging --------------------------------------------------------------
@@ -12,6 +14,7 @@ except Exception:
 
 
 def _elog(title: str, payload: Any):
+    """Log to Frappe Error Log (safe, size-limited)."""
     try:
         msg = payload if isinstance(payload, str) else json.dumps(payload, ensure_ascii=False, indent=2)
     except Exception:
@@ -23,7 +26,7 @@ def _elog(title: str, payload: Any):
             pass
 
 
-# ---------- helpers ----------
+# ---------- generic helpers ----------
 def _norm_date(s: Optional[str], in_fmt: str, out_fmt: str) -> Optional[str]:
     if not s:
         return None
@@ -54,6 +57,7 @@ def _as_list(v: Any) -> List[str]:
 
 
 def _get(h: Dict[str, Any], key: str, default=None):
+    """Dot-lookup (flat or grouped)."""
     if key in h:
         return h[key]
     if "." in key:
@@ -78,6 +82,24 @@ def _get_list(h: Dict[str, Any], key: str) -> List[str]:
     return _as_list(_get(h, key, None))
 
 
+def _safe_compile(pat: Optional[str], flags=0, label: str = "") -> Optional[re.Pattern]:
+    """Compile DB regexes safely (handles &lt; &gt; &amp;), log on failure."""
+    if not pat:
+        return None
+    s = _html_unescape(pat)
+    try:
+        return re.compile(s, flags)
+    except re.error:
+        try:
+            s2 = s.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
+            return re.compile(s2, flags)
+        except re.error as e2:
+            _elog("ReaderX: bad regex pattern", {
+                "label": label, "original": pat, "after_unescape": s, "error": str(e2)
+            })
+            return None
+
+
 def _to_number(s: str, primary_rx: Optional[re.Pattern], fallback_rx: Optional[re.Pattern]) -> Optional[float]:
     if not s:
         return None
@@ -98,6 +120,7 @@ def _to_number(s: str, primary_rx: Optional[re.Pattern], fallback_rx: Optional[r
 
 
 def _merge_wrapped_lines(lines: List[str], need_nums: int, num_token: str, lookahead: int = 2) -> List[str]:
+    """Join wrapped rows until we see enough numeric tokens."""
     if need_nums <= 0:
         return lines
     NUM_RX = re.compile(rf"({num_token})")
@@ -130,6 +153,7 @@ def _merge_wrapped_lines(lines: List[str], need_nums: int, num_token: str, looka
 def _sizes_from_header_block(lines: List[str],
                              header_key: str = "Color/Size",
                              total_key: str = "Total") -> List[str]:
+    """Find size labels near the 'Color/Size' header (same line or next line)."""
     H = header_key.lower()
     T = total_key.lower()
     for i, ln in enumerate(lines):
@@ -175,10 +199,9 @@ def _extract_color(rowid: str, hints: Dict[str, Any], default_rowid: str) -> str
     2) Else use trailing alpha fallback (configurable via color.trailing_alpha_regex).
     3) Else return default_rowid.
     """
-    # 1) explicit extractors (list)
     for pat in _get_list(hints, "color.extract_regex"):
         try:
-            m = re.search(pat, rowid, flags=re.I)
+            m = re.search(_html_unescape(pat), rowid, flags=re.I)
         except re.error:
             m = None
         if m and ("color" in m.groupdict()):
@@ -186,11 +209,10 @@ def _extract_color(rowid: str, hints: Dict[str, Any], default_rowid: str) -> str
             if c:
                 return c
 
-    # 2) trailing alpha fallback (default allows spaces, '/', '-', parentheses)
     trailing_pat = _get(hints, "color.trailing_alpha_regex",
-                        r"(?P<color>[A-Za-z][A-Za-z\s/\-()]{1,})$")  # configurable
+                        r"(?P<color>[A-Za-z][A-Za-z\s/\-()]{1,})$")
     try:
-        m2 = re.search(trailing_pat, rowid, flags=re.I)
+        m2 = re.search(_html_unescape(trailing_pat), rowid, flags=re.I)
     except re.error:
         m2 = None
     if m2 and ("color" in m2.groupdict()):
@@ -211,22 +233,28 @@ class SOParser(BaseParser):
             header_rx: Dict[str, str] = cfg.get("header_regex_json") or {}
             debug_on = _truthy(_get(hints, "debug.log", "0"))
 
+            # Output keys
             out_keys = _get(hints, "output_keys", {}) or {}
             key_color = _get(out_keys, "color", "color")
             key_size  = _get(out_keys, "size",  "Size")
             key_qty   = _get(out_keys, "qty",   "Line Item Quantity")
 
+            # Date formats
             in_fmt  = _get(hints, "input_date_format",  "%d/%m/%Y")
             out_fmt = _get(hints, "output_date_format", "%Y-%m-%d")
 
+            # tokens to skip entire lines (lowercased contains-check)
             ignored_tokens = [t.lower() for t in _get_list(hints, "ignored_labels")]
 
+            # Row split regex
             row_split_pat = _get(hints, "regex.row_split") or (_get(hints, "regex", {}) or {}).get("row_split")
-            SPLIT = re.compile(row_split_pat, re.I) if row_split_pat else None
+            SPLIT = _safe_compile(row_split_pat, re.I, label="regex.row_split")
+
+            # Require rowid to match split?
             must_match_split = _truthy(_get(hints, "rowid.must_match_split", "0"))
 
+            # Numeric token & total tolerance
             NUM = _get(hints, "number_token_regex", r"\d+(?:,\d{3})*(?:\.\d+)?")
-
             has_total = _truthy(_get(hints, "row_total.has_total", "1"))
             tol = None
             if _get(hints, "row_total.tolerance") is not None:
@@ -235,10 +263,12 @@ class SOParser(BaseParser):
                 except Exception:
                     tol = None
 
-            qty_primary  = re.compile(_get(hints, "matrix.qty_clean_regex", r"([0-9.,]+)"), re.I)
+            # Quantity parsing
+            qty_primary  = _safe_compile(_get(hints, "matrix.qty_clean_regex", r"([0-9.,]+)"), re.I, "matrix.qty_clean_regex")
             qfb          = _get(hints, "qty.fallback_regex")
-            qty_fallback = re.compile(qfb, re.I) if isinstance(qfb, str) else None
+            qty_fallback = _safe_compile(qfb, re.I, "qty.fallback_regex") if isinstance(qfb, str) else None
 
+            # --- Read PDF text
             import pdfplumber
             texts: List[str] = []
             with pdfplumber.open(pdf_path) as pdf:
@@ -248,12 +278,14 @@ class SOParser(BaseParser):
             lines_all = [(ln or "").strip() for ln in full_text.splitlines()]
             nonempty_lines = [ln for ln in lines_all if ln]
 
+            # --- Meta via header regexes
             meta: Dict[str, Optional[str]] = {}
             for k, pat in (header_rx or {}).items():
-                try:
-                    m = re.search(pat, full_text, re.I)
-                except re.error:
-                    m = None
+                rx = _safe_compile(pat, re.I, f"header_regex.{k}")
+                if not rx:
+                    meta[k] = None
+                    continue
+                m = rx.search(full_text)
                 if not m:
                     meta[k] = None
                 else:
@@ -262,7 +294,7 @@ class SOParser(BaseParser):
                                if k in {"transaction_date","posting_date","delivery_date","shipment_date"}
                                else val.strip())
 
-            # sizes from header (use raw lines first)
+            # --- Size labels
             size_labels_cfg = _get_list(hints, "text_fallback.size_labels")
             if size_labels_cfg:
                 size_labels = size_labels_cfg
@@ -273,9 +305,9 @@ class SOParser(BaseParser):
                 if not size_labels:
                     size_labels = _sizes_from_header_block(nonempty_lines, header_key, total_key)
 
-            # filter AFTER header detection
-            data_lines: List[str] = []
+            # --- Filter AFTER header detection
             if ignored_tokens:
+                data_lines: List[str] = []
                 for s in nonempty_lines:
                     low = s.lower()
                     if any(tok in low for tok in ignored_tokens):
@@ -284,6 +316,7 @@ class SOParser(BaseParser):
             else:
                 data_lines = nonempty_lines
 
+            # --- Sizing heuristics & wrap merge
             try:
                 min_sizes = int(_get(hints, "text_fallback.min_sizes", 3))
             except Exception:
@@ -325,15 +358,17 @@ class SOParser(BaseParser):
             if join_wrapped and n_sizes:
                 data_lines = _merge_wrapped_lines(data_lines, need_numbers, NUM, lookahead)
 
+            # --- Build/compile row regex
             line_rx_str = _get(hints, "text_fallback.line_regex")
             if isinstance(line_rx_str, str) and line_rx_str.strip():
+                # normalize any hardcoded \d-group patterns to NUM token
                 for v in [
                     r"\d{1,3}(?:,\d{3})*", r"\\d{1,3}(?:,\\d{3})*",
                     r"\d{1,3}(?:,\d{3})*(?:\.\d+)?", r"\\d{1,3}(?:,\\d{3})*(?:\.\\d+)?",
                 ]:
                     if v in line_rx_str:
                         line_rx_str = line_rx_str.replace(v, NUM)
-                LINE_RX = re.compile(line_rx_str, re.I)
+                LINE_RX = _safe_compile(line_rx_str, re.I, "text_fallback.line_regex")
             else:
                 LINE_RX = None
                 if n_sizes > 0:
@@ -343,10 +378,7 @@ class SOParser(BaseParser):
                     if has_total:
                         parts.append(rf"\s+(?P<tot>{NUM})")
                     parts.append(rf"\s*$")
-                    try:
-                        LINE_RX = re.compile("".join(parts), re.I)
-                    except re.error:
-                        LINE_RX = None
+                    LINE_RX = _safe_compile("".join(parts), re.I, "auto.line_regex")
 
             rows: List[Dict] = []
 
@@ -403,7 +435,6 @@ class SOParser(BaseParser):
                         elif must_match_split:
                             continue
 
-                    # NEW robust color extraction
                     color = _apply_cleanups(color, _get_list(hints, "color.cleanup_patterns"))
                     color = _extract_color(color, hints, default_rowid=rowid)
 
@@ -414,7 +445,7 @@ class SOParser(BaseParser):
             # PASS B: last-N fallback
             if not rows and n_sizes:
                 labels = size_labels if size_labels else [f"SZ{i}" for i in range(1, n_sizes + 1)]
-                num_rx = re.compile(rf"({NUM})")
+                num_rx = _safe_compile(rf"({NUM})", 0, "tokenized.NUM") or re.compile(r"$^")
                 for s in data_lines:
                     its = list(num_rx.finditer(s))
                     need = n_sizes + (1 if has_total else 0)
@@ -450,7 +481,6 @@ class SOParser(BaseParser):
                             style = (ms.group("style") or "").strip()
                             color = (ms.group("color")  or "").strip()
 
-                    # NEW robust color extraction
                     color = _apply_cleanups(color, _get_list(hints, "color.cleanup_patterns"))
                     color = _extract_color(color, hints, default_rowid=rowid)
 
