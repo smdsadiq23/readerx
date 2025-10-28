@@ -14,8 +14,6 @@
     "keywords_any",
     "keywords_all",
     "column_hints_json",
-    "template_name",
-    "template_file"
   ],
   "fields": [
     {
