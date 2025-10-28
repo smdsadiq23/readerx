@@ -105,9 +105,7 @@ def _merge_row(doc_kind_code: str, doc_kind_name: str, pc, tax):
             "manual_parent_defaults": pdef,
             "manual_child_defaults": cdef,
             "layout_type": pc.layout_type,
-            "column_hints_json": hints,
-            # "template_name": pc.template_name,
-            # "template_file": pc.template_file
+            "column_hints_json": hints
         }
     }
 
