@@ -428,6 +428,7 @@
   "matrix_hint_rows": [],
   "modified": "2025-10-23 13:46:29.834732",
   "name": "SO-Format-brand-1",
+  "naming_series": "PC.-.{doc_kind}.-.{company}.-.{format_label}.-.##",
   "taxonomy": "SO-GENERIC-brand-1"
  },
  {
@@ -670,6 +671,7 @@
   "matrix_hint_rows": [],
   "modified": "2025-10-28 18:26:52",
   "name": "ITEM-Format-brand-1",
+  "naming_series": "PC.-.{doc_kind}.-.{company}.-.{format_label}.-.##",
   "taxonomy": "ITEM-GENERIC-brand-1"
  }
 ]
