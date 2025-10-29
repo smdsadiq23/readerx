@@ -112,22 +112,23 @@
    "options": "RX Export Header Row"
   },
   {
-   "default": "PC.-.{company}.-.{doc_kind}.-.{format_label}",
+   "default": "PC.-.{doc_kind}.-.{company}.-.{format_label}.-.##",
    "fieldname": "naming_series",
    "fieldtype": "Select",
    "hidden": 1,
    "label": "Naming Series",
-   "options": "PC.-.{company}.-.{doc_kind}.-.{format_label}",
+   "options": "PC.-.{doc_kind}.-.{company}.-.{format_label}.-.##",
    "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-29 11:52:30.211261",
+ "modified": "2025-10-29 12:19:29.631897",
  "modified_by": "Administrator",
  "module": "ReaderX",
  "name": "RX Parsing Config",
+ "naming_rule": "By \"Naming Series\" field",
  "owner": "Administrator",
  "permissions": [
   {
