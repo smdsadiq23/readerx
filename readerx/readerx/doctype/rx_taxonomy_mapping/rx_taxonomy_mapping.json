@@ -105,19 +105,19 @@
    "label": "Notes"
   },
   {
-   "default": "TM.-.{company}.-.{doc_kind}",
+   "default": "TM.-.{company}.-.{doc_kind}.",
    "fieldname": "naming_series",
    "fieldtype": "Select",
    "hidden": 1,
    "label": "Naming Series",
-   "options": "TM.-.{company}.-.{doc_kind}",
+   "options": "TM.-.{company}.-.{doc_kind}.",
    "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-29 11:53:06.994738",
+ "modified": "2025-10-29 11:59:23.095469",
  "modified_by": "Administrator",
  "module": "ReaderX",
  "name": "RX Taxonomy Mapping",
