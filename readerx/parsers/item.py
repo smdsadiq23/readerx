@@ -525,7 +525,7 @@ class ItemParser(BaseParser):
                     "item_group": item_group,
                     "stock_uom": stock_uom,
                     "style_master": style_master,
-                    "colour_name": color_name,          # internal key
+                    "colour_name": color_name,
                     "colour_code": color_code,
                     "brand": customer,
                     "gender": gender,
