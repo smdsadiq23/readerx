@@ -3,6 +3,7 @@ import json, re
 from datetime import datetime
 from typing import List, Dict, Optional, Any
 from html import unescape as _html_unescape
+import math
 
 from readerx.parsers.base import BaseParser
 
@@ -223,6 +224,10 @@ def _extract_color(rowid: str, hints: Dict[str, Any], default_rowid: str) -> str
     return default_rowid.strip()
 
 
+def _sanitize_code(s: str) -> str:
+    return re.sub(r"[^A-Za-z0-9\-]+", "", s or "")
+
+
 # ---------- parser ----------
 class SOParser(BaseParser):
     key = "so"
@@ -385,16 +390,44 @@ class SOParser(BaseParser):
             def push(color: str, size: str, qty: Optional[float], style: str = ""):
                 if qty is None or qty <= 0:
                     return
+
+                try:
+                    tolerance_pct = float(_get(hints, "item.tolerance_percent", "2"))
+                except Exception:
+                    tolerance_pct = 2.0
+
+                order_qty = qty
+                final_qty = math.ceil(order_qty * (1 + tolerance_pct / 100.0))
+
+                effective_style = style or meta.get("style") or ""
+                garment_item = (meta.get("garment_item") or "").strip()
+                shipment_date = (meta.get("shipment_date") or "").strip()
+
+                item_code_fmt = _get(hints, "item.item_code_format", "FG-{style}-{color}")
+                try:
+                    item_code_raw = item_code_fmt.format(
+                        style=effective_style.replace(" ", "") if effective_style else "",
+                        color=color.replace(" ", "") if color else "",
+                        order_no=(meta.get("order_no") or "").strip(),
+                        customer=(meta.get("customer") or "").strip(),
+                    )
+                    item_code = _sanitize_code(item_code_raw)
+                except Exception:
+                    item_code = _sanitize_code(f"FG-{effective_style}-{color}")
+
                 rows.append({
-                    "item_code": style or "",
-                    "desc": style or "",
-                    "qty": qty,
+                    "item_code": item_code,
+                    "item_name": garment_item or effective_style or item_code,
+                    "order_qty": order_qty,
+                    "qty": final_qty,
+                    "tolerance": tolerance_pct,
                     "rate": None,
                     "warehouse": None,
-                    "delivery_date": meta.get("delivery_date"),
+                    "shipment_date": shipment_date,
                     key_color: color,
-                    key_size:  size,
-                    key_qty:   qty,
+                    "Size": size,
+                    key_qty: final_qty,
+                    "style": effective_style,
                 })
 
             # PASS A: regex path
