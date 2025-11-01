@@ -84,7 +84,7 @@ def _get_list(h: Dict[str, Any], key: str) -> List[str]:
 
 
 def _safe_compile(pat: Optional[str], flags=0, label: str = "") -> Optional[re.Pattern]:
-    """Compile DB regexes safely (handles &lt; &gt; &amp;), log on failure."""
+    """Compile DB regexes safely (handles < > &amp;), log on failure."""
     if not pat:
         return None
     s = _html_unescape(pat)
@@ -92,7 +92,7 @@ def _safe_compile(pat: Optional[str], flags=0, label: str = "") -> Optional[re.P
         return re.compile(s, flags)
     except re.error:
         try:
-            s2 = s.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
+            s2 = s.replace("<", "<").replace(">", ">").replace("&amp;", "&")
             return re.compile(s2, flags)
         except re.error as e2:
             _elog("ReaderX: bad regex pattern", {
@@ -385,50 +385,12 @@ class SOParser(BaseParser):
                     parts.append(rf"\s*$")
                     LINE_RX = _safe_compile("".join(parts), re.I, "auto.line_regex")
 
-            rows: List[Dict] = []
+            # --- COLLECT RAW DATA (do not output yet) ---
+            raw_data = []  # List of (color, size, qty, style)
 
-            def push(color: str, size: str, qty: Optional[float], style: str = ""):
-                if qty is None or qty <= 0:
-                    return
-
-                try:
-                    tolerance_pct = float(_get(hints, "item.tolerance_percent", "2"))
-                except Exception:
-                    tolerance_pct = 2.0
-
-                order_qty = qty
-                final_qty = math.ceil(order_qty * (1 + tolerance_pct / 100.0))
-
-                effective_style = style or meta.get("style") or ""
-                garment_item = (meta.get("garment_item") or "").strip()
-                shipment_date = (meta.get("shipment_date") or "").strip()
-
-                item_code_fmt = _get(hints, "item.item_code_format", "FG-{style}-{color}")
-                try:
-                    item_code_raw = item_code_fmt.format(
-                        style=effective_style.replace(" ", "") if effective_style else "",
-                        color=color.replace(" ", "") if color else "",
-                        order_no=(meta.get("order_no") or "").strip(),
-                        customer=(meta.get("customer") or "").strip(),
-                    )
-                    item_code = _sanitize_code(item_code_raw)
-                except Exception:
-                    item_code = _sanitize_code(f"FG-{effective_style}-{color}")
-
-                rows.append({
-                    "item_code": item_code,
-                    "item_name": garment_item or effective_style or item_code,
-                    "order_qty": order_qty,
-                    "qty": final_qty,
-                    "tolerance": tolerance_pct,
-                    "rate": None,
-                    "warehouse": None,
-                    "shipment_date": shipment_date,
-                    key_color: color,
-                    "Size": size,
-                    key_qty: final_qty,
-                    "style": effective_style,
-                })
+            def collect(color: str, size: str, qty: Optional[float], style: str = ""):
+                if qty is not None and qty > 0:
+                    raw_data.append((color, size, qty, style))
 
             # PASS A: regex path
             if LINE_RX and n_sizes:
@@ -473,10 +435,10 @@ class SOParser(BaseParser):
 
                     for lbl, q in zip(labels, qtys):
                         if q and q > 0:
-                            push(color, lbl, q, style=style)
+                            collect(color, lbl, q, style=style)
 
             # PASS B: last-N fallback
-            if not rows and n_sizes:
+            if not raw_data and n_sizes:
                 labels = size_labels if size_labels else [f"SZ{i}" for i in range(1, n_sizes + 1)]
                 num_rx = _safe_compile(rf"({NUM})", 0, "tokenized.NUM") or re.compile(r"$^")
                 for s in data_lines:
@@ -519,7 +481,66 @@ class SOParser(BaseParser):
 
                     for lbl, q in zip(labels, sizes):
                         if q > 0:
-                            push(color, lbl, q, style=style)
+                            collect(color, lbl, q, style=style)
+
+            # --- GROUP BY (style, color) AND BUILD ROWS ---
+            from collections import OrderedDict
+            color_groups = OrderedDict()
+            for color, size, qty, style in raw_data:
+                key = (style or "", color or "")
+                if key not in color_groups:
+                    color_groups[key] = []
+                color_groups[key].append((size, qty))
+
+            rows: List[Dict] = []
+            line_item_counter = 1
+
+            for (style, color), size_qty_list in color_groups.items():
+                line_item = line_item_counter * 10
+                line_item_counter += 1
+
+                effective_style = style or meta.get("style") or ""
+                garment_item = (meta.get("garment_item") or "").strip()
+                shipment_date = (meta.get("shipment_date") or "").strip()
+
+                for size, qty in size_qty_list:
+                    if qty is None or qty <= 0:
+                        continue
+
+                    try:
+                        tolerance_pct = float(_get(hints, "item.tolerance_percent", "2"))
+                    except Exception:
+                        tolerance_pct = 2.0
+
+                    order_qty = qty
+                    final_qty = math.ceil(order_qty * (1 + tolerance_pct / 100.0))
+
+                    item_code_fmt = _get(hints, "item.item_code_format", "FG-{style}-{color}")
+                    try:
+                        item_code_raw = item_code_fmt.format(
+                            style=effective_style.replace(" ", "") if effective_style else "",
+                            color=color.replace(" ", "") if color else "",
+                            order_no=(meta.get("order_no") or "").strip(),
+                            customer=(meta.get("customer") or "").strip(),
+                        )
+                        item_code = _sanitize_code(item_code_raw)
+                    except Exception:
+                        item_code = _sanitize_code(f"FG-{effective_style}-{color}")
+
+                    rows.append({
+                        "item_code": item_code,
+                        "item_name": garment_item or effective_style or item_code,
+                        "order_qty": order_qty,
+                        "qty": final_qty,
+                        "tolerance": tolerance_pct,
+                        "rate": None,
+                        "warehouse": None,
+                        "shipment_date": shipment_date,
+                        "color": color,
+                        "Size": size,
+                        "style": effective_style,
+                        "line_item": str(line_item),  # ← Incrementing by color group
+                    })
 
             if debug_on:
                 _elog("ReaderX SO Parser Debug", {
@@ -552,7 +573,45 @@ class SOParser(BaseParser):
                     key_qty:   "",
                 }]
 
-            return {"meta": meta, "rows": rows}
+            # --- POST-PROCESS: Sparse format (parent fields only in first row) ---
+            sparse_rows = []
+            if rows:
+                parent_fields = [
+                    "Sales Order No",
+                    "Customer",
+                    "Order Type",
+                    "FOB",
+                    "Company",
+                    "Currency",
+                    "Set Source Warehouse",
+                    "Delivery Date"
+                ]
+                parent_values = {
+                    "Sales Order No": meta.get("order_no") or "",
+                    "Customer": meta.get("customer") or "",
+                    "Order Type": meta.get("order_type") or "Sales",
+                    "FOB": meta.get("fob") or "200",
+                    "Company": meta.get("company") or "CognitionX Logic India Private Limited",
+                    "Currency": meta.get("currency") or "INR",
+                    "Set Source Warehouse": meta.get("source_warehouse") or "Finished Goods - CA",
+                    "Delivery Date": meta.get("shipment_date") or "",
+                }
+
+                # First row: child + parent
+                first_row = rows[0].copy()
+                first_row.update(parent_values)
+                sparse_rows.append(first_row)
+
+                # Subsequent rows: child only (parent = "")
+                for row in rows[1:]:
+                    sparse_row = row.copy()
+                    for field in parent_fields:
+                        sparse_row[field] = ""
+                    sparse_rows.append(sparse_row)
+            else:
+                sparse_rows = rows
+
+            return {"meta": meta, "rows": sparse_rows}
 
         except Exception:
             if frappe and hasattr(frappe, "get_traceback"):
