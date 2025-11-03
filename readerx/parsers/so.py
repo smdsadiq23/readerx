@@ -223,22 +223,6 @@ def _group_color(raw_data: List[tuple]) -> "OrderedDict[tuple, list]":
     return groups
 
 
-def _split_groups(ms: re.Match, hints: Dict[str, Any], fallback_rowid: str) -> (str, str):
-    """
-    Read configurable group names for style/color from hints:
-      hints["regex.row_split_groups"] = {"style": "<group_for_style>", "color": "<group_for_color>"}
-    Falls back to 'style'/'color' when present; otherwise returns ("", fallback_rowid).
-    """
-    group_names = _get(hints, "regex.row_split_groups", {}) or {}
-    g_style = group_names.get("style", "style")
-    g_color = group_names.get("color", "color")
-    gd = ms.groupdict() if ms else {}
-
-    style_val = (ms.group(g_style) or "").strip() if g_style in gd else ""
-    color_val = (ms.group(g_color) or "").strip() if g_color in gd else fallback_rowid
-    return style_val, color_val
-
-
 # ---------- parser ----------
 class SOParser(BaseParser):
     key = "so"
@@ -450,13 +434,13 @@ class SOParser(BaseParser):
                             if abs(sum_sizes - total) > tol:
                                 continue
 
-                    # Style/Color from configurable split groups
                     style_val = ""
                     color_val = rowid
                     if SPLIT:
                         ms = SPLIT.match(rowid)
                         if ms:
-                            style_val, color_val = _split_groups(ms, hints, fallback_rowid=rowid)
+                            style_val = (ms.group("style") or "").strip()
+                            color_val = (ms.group("color") or "").strip()
                         elif must_match_split:
                             continue
 
@@ -501,7 +485,8 @@ class SOParser(BaseParser):
                     if SPLIT:
                         ms = SPLIT.match(rowid)
                         if ms:
-                            style_val, color_val = _split_groups(ms, hints, fallback_rowid=rowid)
+                            style_val = (ms.group("style") or "").strip()
+                            color_val = (ms.group("color") or "").strip()
 
                     color_val = _apply_cleanups(color_val, _get_list(hints, "color.cleanup_patterns"))
                     color_val = _extract_color(color_val, hints, default_rowid=rowid)
@@ -522,10 +507,13 @@ class SOParser(BaseParser):
             meta_customer = (meta.get(meta_keys["customer"]) or "").strip()
 
             for (style_val, color_val), size_qty_list in _group_color(raw_data).items():
+                # Row group gets a line_item (then increments by step)
                 current_line_item = str(line_item_val)
                 line_item_val += li_step
 
                 effective_style = style_val or meta_style
+
+                # Default UOM per config (kept in child row for mapping)
                 uom_val = default_uom
 
                 for size, qty in size_qty_list:
@@ -592,7 +580,6 @@ class SOParser(BaseParser):
                     "style": key_style, "line_item": key_line_item
                 },
                 "meta_keys": meta_keys,
-                "split_group_names": _get(hints, "regex.row_split_groups", {}),
                 "sample_rows": rows_out[:3],
             })
 
