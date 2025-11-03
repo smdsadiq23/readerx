@@ -45,7 +45,7 @@
    },
    {
     "hint_key": "regex.row_split",
-    "hint_value": "^\\s*(?P<style>[^-\\n]+)\\s*-\\s*(?P<color>[^-\\n]+)\\s*-\\s*(?P<tail>.+?)\\s*$",
+    "hint_value": "^\\s*(?P&lt;sty&gt;[^-\\n]+)\\s*-\\s*(?P&lt;color&gt;[^-\\n]+)\\s*-\\s*(?P&lt;tail&gt;.+?)\\s*$",
     "parent": "ITEM-Format-brand-1",
     "parentfield": "column_hint_rows",
     "parenttype": "RX Parsing Config"
