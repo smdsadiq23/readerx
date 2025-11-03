@@ -515,7 +515,7 @@ class ItemParser(BaseParser):
                         style=style_master.replace(" ", "")
                     )
                 except Exception:
-                    code_raw = f"FG-{style_master.replace(" ", "")}-{color_code or color_name.replace(' ', '')}"
+                    code_raw = f"FG-{style_master.replace(' ', '')}-{color_code or color_name.replace(' ', '')}"
 
                 code = _sanitize_code(code_raw)
 
