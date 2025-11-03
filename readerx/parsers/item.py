@@ -487,7 +487,7 @@ class ItemParser(BaseParser):
             customer = (meta.get("customer") or "").strip()
             garment_item = (meta.get("garment_item") or meta.get("item") or "").strip()
 
-            item_code_fmt = _get(hints, "item.item_code_format", "FG-{order_no}-{color}")
+            item_code_fmt = _get(hints, "item.item_code_format", "FG-{style}-{color}")
             item_group = _get(hints, "item.item_group", "Finished Goods")
             stock_uom = _get(hints, "item.stock_uom", "Nos")
             season = _get(hints, "item.season", "WA")
