@@ -25,7 +25,6 @@ def _elog(title: str, payload: Any):
         frappe.log_error(title=title, message=str(msg)[:100000])
     except Exception:
         try:
-            # Fallback direct doc insert if log_error signature differs
             frappe.get_doc({
                 "doctype": "Error Log",
                 "method": title,
@@ -92,6 +91,22 @@ def _norm_date(s: Optional[str], in_fmt: str, out_fmt: str) -> Optional[str]:
         return datetime.strptime(s.strip(), in_fmt).strftime(out_fmt)
     except Exception:
         return s.strip()
+
+
+def _safe_compile(pat: Optional[str], flags=0, label: str = "") -> Optional[re.Pattern]:
+    """Compile DB regexes safely (handles HTML entities), log on failure."""
+    if not pat:
+        return None
+    # convert common HTML escapes (Frappe WYSIWYG)
+    pat_unesc = (
+        pat.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
+           .replace("&#60;", "<").replace("&#62;", ">")
+    )
+    try:
+        return re.compile(pat_unesc, flags)
+    except re.error as e:
+        _elog("ReaderX Item Parser: bad regex", {"label": label, "pattern": pat, "unescaped": pat_unesc, "error": str(e)})
+        return None
 
 
 def _merge_wrapped_lines(lines: List[str], need_nums: int, num_token: str, lookahead: int = 2) -> List[str]:
@@ -164,13 +179,24 @@ def _apply_cleanups(text: str, patterns: List[str]) -> str:
     return out
 
 
+def _extract_group(m: re.Match, desired: str, group_map: Dict[str, str]) -> str:
+    """
+    Extract a named group from regex match with optional alias map.
+    desired: logical name ('style' or 'color').
+    group_map: e.g. {'style': 'sty', 'color': 'color'}
+    """
+    gname = group_map.get(desired, desired)
+    try:
+        return (m.group(gname) or "").strip()
+    except IndexError:
+        return ""
+
+
 def _color_from_rowid(rowid: str, hints: Dict[str, Any], default_rowid: str) -> str:
     # 1) try explicit extractors (must expose (?P<color>...))
     for pat in _get_list(hints, "color.extract_regex"):
-        try:
-            m = re.search(pat, rowid, flags=re.I)
-        except re.error:
-            m = None
+        rx = _safe_compile(pat, re.I, "color.extract_regex")
+        m = rx.search(rowid) if rx else None
         if m and ("color" in m.groupdict()):
             c = (m.group("color") or "").strip()
             if c:
@@ -178,10 +204,8 @@ def _color_from_rowid(rowid: str, hints: Dict[str, Any], default_rowid: str) -> 
     # 2) configured trailing fallback
     trailing_pat = _get(hints, "color.trailing_alpha_regex",
                         r"(?P<color>[A-Za-z][A-Za-z\s/\-()]{1,})$")
-    try:
-        m2 = re.search(trailing_pat, rowid, flags=re.I)
-    except re.error:
-        m2 = None
+    rx2 = _safe_compile(trailing_pat, re.I, "color.trailing_alpha_regex")
+    m2 = rx2.search(rowid) if rx2 else None
     if m2 and ("color" in m2.groupdict()):
         c2 = (m2.group("color") or "").strip()
         if c2:
@@ -190,62 +214,22 @@ def _color_from_rowid(rowid: str, hints: Dict[str, Any], default_rowid: str) -> 
     return default_rowid.strip()
 
 
-def _style_from_rowid(rowid: str, split_rx: Optional[re.Pattern]) -> Tuple[str, str]:
-    """return (style, colorish_text) using row split regex if present"""
-    style, colorish = "", rowid
-    if split_rx:
-        m = split_rx.match(rowid)
-        if m:
-            style = (m.group("style") or "").strip()
-            colorish = (m.group("color") or "").strip()
-    return style, colorish
-
-
 def _gender_from_style(style: str, hints: Dict[str, Any]) -> str:
     # Configurable: capture (?P<gender>...) from style
     rx = _get(hints, "style.gender_regex")
     if isinstance(rx, str) and rx.strip():
-        try:
-            m = re.search(rx, style or "", flags=re.I)
+        R = _safe_compile(rx, re.I, "style.gender_regex")
+        if R:
+            m = R.search(style or "")
             if m and "gender" in m.groupdict():
                 return (m.group("gender") or "").strip()
-        except re.error:
-            pass
-    # soft fallback (kept generic; override with regex in config)
+    # soft fallback (override with regex in config if needed)
     s = (style or "").lower()
     if any(k in s for k in ["boys", "men", "gents"]):
         return "Male"
     if any(k in s for k in ["girls", "women", "ladies"]):
         return "Female"
     return ""
-
-
-def _color_code(color_name: str, hints: Dict[str, Any]) -> str:
-    # 1) explicit map (JSON object)  e.g. {"ESTATE BLUE":"EB","WHITE":"W"}
-    cmap = _get(hints, "color.code_map")
-    if isinstance(cmap, str):
-        try:
-            cmap = json.loads(cmap)
-        except Exception:
-            cmap = None
-    if isinstance(cmap, dict):
-        v = cmap.get(color_name) or cmap.get(color_name.upper())
-        if v:
-            return str(v)
-    # 2) regex extract: (?P<code>...) or group(0)
-    cpat = _get(hints, "color.code_extract")
-    if isinstance(cpat, str) and cpat.strip():
-        try:
-            m = re.search(cpat, color_name)
-            if m:
-                if "code" in m.groupdict():
-                    return (m.group("code") or "").strip()
-                return (m.group(0) or "").strip()
-        except re.error:
-            pass
-    # 3) default: initials of words
-    words = re.findall(r"[A-Za-z0-9]+", color_name.upper())
-    return "".join(w[0] for w in words)[:6]
 
 
 def _sanitize_code(s: str) -> str:
@@ -261,16 +245,60 @@ class ItemParser(BaseParser):
             hints: Dict[str, Any] = cfg.get("column_hints_json") or {}
             header_rx: Dict[str, str] = cfg.get("header_regex_json") or {}
 
-            in_fmt = _get(hints, "input_date_format", "%d/%m/%Y")
+            # --- Configurable meta keys (so we don't hardcode)
+            meta_keys = {
+                "order_no": _get(hints, "meta_keys.order_no", "order_no"),
+                "customer": _get(hints, "meta_keys.customer", "customer"),
+                "style": _get(hints, "meta_keys.style", "style"),
+                "garment_item": _get(hints, "meta_keys.garment_item", "garment_item"),
+            }
+
+            # --- Configurable output keys (single place)
+            out_keys = _get(hints, "output_keys", {}) or {}
+            k_item_code   = _get(out_keys, "item_code", "item_code")
+            k_item_name   = _get(out_keys, "item_name", "item_name")
+            k_item_group  = _get(out_keys, "item_group", "item_group")
+            k_stock_uom   = _get(out_keys, "stock_uom", "stock_uom")
+            k_style       = _get(out_keys, "style", "style_master")
+            k_color_name  = _get(out_keys, "color_name", "colour_name")
+            k_color_code  = _get(out_keys, "color_code", "colour_code")
+            k_brand       = _get(out_keys, "brand", "brand")
+            k_gender      = _get(out_keys, "gender", "gender")
+            k_season      = _get(out_keys, "season", "season")
+            k_construction= _get(out_keys, "construction_type", "construction_type")
+            k_size_filter = _get(out_keys, "size_filter", "size_filter")
+            k_size_std    = _get(out_keys, "size_standard", "size_standard")
+            k_material    = _get(out_keys, "material_composition", "material_composition")
+            # context keys (handy for mapping later)
+            k_order_no    = _get(out_keys, "order_no", "order_no")
+            k_customer    = _get(out_keys, "customer", "customer")
+            k_total_qty   = _get(out_keys, "total_qty_from_so", "total_qty_from_so")
+
+            # --- Item default values (configurable)
+            item_code_fmt = _get(hints, "item.item_code_format", "FG-{style}-{color}")
+            default_item_group = _get(hints, "item.item_group", "Finished Goods")
+            default_stock_uom  = _get(hints, "item.stock_uom", "Nos")
+            default_season     = _get(hints, "item.season", "WA")
+            default_construction = _get(hints, "item.construction_type", "Cut to Pack")
+            default_size_filter  = _get(hints, "item.size_filter", "Apparel")
+            default_size_std     = _get(hints, "item.size_standard", "Asia")
+            default_material     = _get(hints, "item.material_composition", "100% Cotton")
+
+            # --- Dates
+            in_fmt  = _get(hints, "input_date_format", "%d/%m/%Y")
             out_fmt = _get(hints, "output_date_format", "%Y-%m-%d")
 
-            # Row-split & tokens
+            # --- Row-split & tokens
             row_split_pat = _get(hints, "regex.row_split") or (_get(hints, "regex", {}) or {}).get("row_split")
-            try:
-                SPLIT = re.compile(row_split_pat, re.I) if row_split_pat else None
-            except re.error:
-                SPLIT = None
+            SPLIT = _safe_compile(row_split_pat, re.I, "regex.row_split")
             must_match_split = _truthy(_get(hints, "rowid.must_match_split", "0"))
+            # optional group-name aliasing: {'style':'sty','color':'color'}
+            group_map = _get(hints, "regex.row_split_groups", {}) or {}
+            if isinstance(group_map, str):
+                try:
+                    group_map = json.loads(group_map)
+                except Exception:
+                    group_map = {}
 
             NUM = _get(hints, "number_token_regex", r"\d+(?:,\d{3})*(?:\.\d+)?")
             has_total = _truthy(_get(hints, "row_total.has_total", "1"))
@@ -283,7 +311,7 @@ class ItemParser(BaseParser):
 
             ignored_tokens = [t.lower() for t in _get_list(hints, "ignored_labels")]
 
-            # Extract text
+            # --- Extract text
             import pdfplumber
             texts: List[str] = []
             with pdfplumber.open(pdf_path) as pdf:
@@ -293,13 +321,11 @@ class ItemParser(BaseParser):
             lines_all = [(ln or "").strip() for ln in full_text.splitlines()]
             nonempty = [ln for ln in lines_all if ln]
 
-            # meta (order_no/customer/style/garment item etc)
+            # --- Meta (normalize date-like keys)
             meta: Dict[str, Optional[str]] = {}
             for k, pat in (header_rx or {}).items():
-                try:
-                    m = re.search(pat, full_text, re.I)
-                except re.error:
-                    m = None
+                RX = _safe_compile(pat, re.I, f"header_regex.{k}")
+                m = RX.search(full_text) if RX else None
                 if not m:
                     meta[k] = None
                 else:
@@ -308,7 +334,7 @@ class ItemParser(BaseParser):
                                if k in {"transaction_date", "posting_date", "delivery_date", "shipment_date"}
                                else val.strip())
 
-            # sizes detection
+            # --- sizes detection
             size_labels_cfg = _get_list(hints, "text_fallback.size_labels")
             if size_labels_cfg:
                 size_labels = size_labels_cfg
@@ -317,18 +343,13 @@ class ItemParser(BaseParser):
                 total_key = str(_get(hints, "text_fallback.total_key", "Total"))
                 size_labels = _sizes_from_header_block(nonempty, header_key, total_key)
 
-            # filter lines AFTER detecting header
-            data_lines: List[str] = []
+            # --- filter lines AFTER detecting header
             if ignored_tokens:
-                for s in nonempty:
-                    low = s.lower()
-                    if any(tok in low for tok in ignored_tokens):
-                        continue
-                    data_lines.append(s)
+                data_lines = [s for s in nonempty if not any(tok in s.lower() for tok in ignored_tokens)]
             else:
                 data_lines = nonempty
 
-            # sizes count
+            # --- sizes count
             try:
                 min_sizes = int(_get(hints, "text_fallback.min_sizes", 3))
             except Exception:
@@ -359,7 +380,7 @@ class ItemParser(BaseParser):
                     if n_sizes:
                         break
 
-            # merge wrapped
+            # --- merge wrapped
             join_wrapped = _truthy(_get(hints, "text_fallback.join_wrapped_lines", "1"))
             try:
                 lookahead = int(_get(hints, "text_fallback.wrap_merge_window", 2))
@@ -369,7 +390,7 @@ class ItemParser(BaseParser):
             if join_wrapped and n_sizes:
                 data_lines = _merge_wrapped_lines(data_lines, need_numbers, NUM, lookahead)
 
-            # Build per-line regex or lastN fallback
+            # --- Build per-line regex or lastN fallback
             line_rx_str = _get(hints, "text_fallback.line_regex")
             if isinstance(line_rx_str, str) and line_rx_str.strip():
                 # normalize embedded number patterns with NUM
@@ -379,10 +400,7 @@ class ItemParser(BaseParser):
                 ]:
                     if v in line_rx_str:
                         line_rx_str = line_rx_str.replace(v, NUM)
-                try:
-                    LINE_RX = re.compile(line_rx_str, re.I)
-                except re.error:
-                    LINE_RX = None
+                LINE_RX = _safe_compile(line_rx_str, re.I, "text_fallback.line_regex")
             else:
                 LINE_RX = None
                 if n_sizes > 0:
@@ -392,10 +410,7 @@ class ItemParser(BaseParser):
                     if has_total:
                         parts.append(rf"\s+(?P<tot>{NUM})")
                     parts.append(rf"\s*$")
-                    try:
-                        LINE_RX = re.compile("".join(parts), re.I)
-                    except re.error:
-                        LINE_RX = None
+                    LINE_RX = _safe_compile("".join(parts), re.I, "auto.line_regex")
 
             # --- PARSE and group by color ---
             color_sum = defaultdict(float)
@@ -403,18 +418,22 @@ class ItemParser(BaseParser):
             def _consume_line(rowid: str, qtys: List[float]):
                 rid = _apply_cleanups(rowid, _get_list(hints, "rowid.cleanup_patterns"))
 
-                # Require split when configured
-                if must_match_split and (not row_split_pat):
+                # Must match split when required
+                if must_match_split and (not SPLIT):
                     return
 
-                style_text, colorish = _style_from_rowid(rid, SPLIT)
-                if must_match_split and SPLIT and (not SPLIT.match(rid)):
-                    return
+                style_text, colorish = "", rid
+                if SPLIT:
+                    m = SPLIT.match(rid)
+                    if m:
+                        style_text = _extract_group(m, "style", group_map)
+                        colorish   = _extract_group(m, "color", group_map)
+                    elif must_match_split:
+                        return
 
                 colorish = _apply_cleanups(colorish, _get_list(hints, "color.cleanup_patterns"))
                 color_name = _color_from_rowid(colorish or rid, hints, default_rowid=rid)
 
-                # sum positive sizes only
                 total = sum(q for q in qtys if (q is not None and q > 0))
                 if total > 0:
                     color_sum[(color_name, style_text)] += total
@@ -457,7 +476,7 @@ class ItemParser(BaseParser):
 
             # B) lastN fallback
             if not color_sum and n_sizes:
-                num_rx = re.compile(rf"({NUM})")
+                num_rx = _safe_compile(rf"({NUM})", 0, "tokenized.NUM") or re.compile(r"$^")
                 for s in data_lines:
                     its = list(num_rx.finditer(s))
                     need = n_sizes + (1 if has_total else 0)
@@ -483,29 +502,45 @@ class ItemParser(BaseParser):
 
             # --- Build Item rows (one per color) ---
             rows: List[Dict[str, Any]] = []
-            order_no = (meta.get("order_no") or "").strip()
-            customer = (meta.get("customer") or "").strip()
-            garment_item = (meta.get("garment_item") or meta.get("item") or "").strip()
 
-            item_code_fmt = _get(hints, "item.item_code_format", "FG-{style}-{color}")
-            item_group = _get(hints, "item.item_group", "Finished Goods")
-            stock_uom = _get(hints, "item.stock_uom", "Nos")
-            season = _get(hints, "item.season", "WA")
-            construction = _get(hints, "item.construction_type", "Cut to Pack")
-            size_filter = _get(hints, "item.size_filter", "Apparel")
-            size_std = _get(hints, "item.size_standard", "Asia")
-            material_comp = _get(hints, "item.material_composition", "100% Cotton")
+            order_no = (meta.get(meta_keys["order_no"]) or "").strip()
+            customer = (meta.get(meta_keys["customer"]) or "").strip()
+            garment_item = (meta.get(meta_keys["garment_item"]) or meta.get("item") or "").strip()
+            header_style = (meta.get(meta_keys["style"]) or "").strip()
 
             preview = []
-            for (color_name, style_text), _qty in color_sum.items():
-                style_master = (style_text or "").strip()
-
-                # PATCH: derive gender from both header Style and row style
-                gender_source = " ".join([meta.get("style") or "", style_master or ""]).strip()
+            for (color_name, style_text), total_qty in color_sum.items():
+                style_master = (style_text or header_style or "").strip()
+                # gender from both header and row style, configurable
+                gender_source = " ".join([header_style, style_master]).strip()
                 gender = _gender_from_style(gender_source, hints)
-                
-                color_code = _color_code(color_name, hints)
 
+                # optional color short code
+                color_code = None
+                # color.code_map / color.code_extract supported via _color_code-style logic:
+                cmap = _get(hints, "color.code_map")
+                if isinstance(cmap, str):
+                    try:
+                        cmap = json.loads(cmap)
+                    except Exception:
+                        cmap = None
+                if isinstance(cmap, dict):
+                    color_code = cmap.get(color_name) or cmap.get(color_name.upper())
+                if not color_code:
+                    cpat = _get(hints, "color.code_extract")
+                    if isinstance(cpat, str) and cpat.strip():
+                        R = _safe_compile(cpat, 0, "color.code_extract")
+                        if R:
+                            mm = R.search(color_name)
+                            if mm:
+                                color_code = (mm.group("code") if "code" in mm.groupdict() else mm.group(0)) or ""
+                                color_code = color_code.strip()
+                if not color_code:
+                    # initials fallback
+                    words = re.findall(r"[A-Za-z0-9]+", color_name.upper())
+                    color_code = "".join(w[0] for w in words)[:6]
+
+                # item_code from format
                 try:
                     code_raw = item_code_fmt.format(
                         order_no=order_no or "",
@@ -515,53 +550,43 @@ class ItemParser(BaseParser):
                         style=style_master.replace(" ", "")
                     )
                 except Exception:
-                    code_raw = f"FG-{style_master.replace(' ', '')}-{color_code or color_name.replace(' ', '')}"
-
+                    code_raw = f"FG-{style_master.replace(' ', '')}-{color_name.replace(' ', '')}"
                 code = _sanitize_code(code_raw)
 
                 row = {
-                    "item_code": code,
-                    "item_name": (garment_item or style_master or code),
-                    "item_group": item_group,
-                    "stock_uom": stock_uom,
-                    "style_master": style_master,
-                    "colour_name": color_name,
-                    "colour_code": color_code,
-                    "brand": customer,
-                    "gender": gender,
-                    "season": season,
-                    "construction_type": construction,
-                    "size_filter": size_filter,
-                    "size_standard": size_std,
-                    "material_composition": material_comp,
-                    # context
-                    "order_no": order_no,
-                    "customer": customer,
-                    "total_qty_from_so": _qty,
+                    k_item_code: code,
+                    k_item_name: (garment_item or style_master or code),
+                    k_item_group: default_item_group,
+                    k_stock_uom: default_stock_uom,
+                    k_style: style_master,
+                    k_color_name: color_name,
+                    k_color_code: color_code,
+                    k_brand: customer,
+                    k_gender: gender,
+                    k_season: default_season,
+                    k_construction: default_construction,
+                    k_size_filter: default_size_filter,
+                    k_size_std: default_size_std,
+                    k_material: default_material,
+                    # context for downstream mapping:
+                    k_order_no: order_no,
+                    k_customer: customer,
+                    k_total_qty: total_qty,
                 }
-
-                # Allow renaming of color output field if configured
-                output_color_key = _get(hints, "output_keys.color", "colour_name")
-                if output_color_key != "colour_name":
-                    row[output_color_key] = row.pop("colour_name", "")
 
                 rows.append(row)
                 if len(preview) < 5:
-                    preview.append({
-                        "item_code": row["item_code"],
-                        "style_master": row["style_master"],
-                        "colour_name": row.get("colour_name", row.get(output_color_key, "")),
-                        "colour_code": row["colour_code"],
-                        "gender": row["gender"],
-                    })
+                    preview.append({k: row[k] for k in [k_item_code, k_style, k_color_name, k_color_code, k_gender] if k in row})
 
-            # concise summary (useful, not noisy)
             _elog("ReaderX Item Parser: summary", {
                 "rows_built": len(rows),
                 "order_no": order_no,
                 "customer": customer,
+                "n_sizes": int(_get(hints, "text_fallback.n_sizes", 0) or 0),
                 "size_labels": size_labels,
-                "n_sizes": n_sizes,
+                "output_keys": out_keys,
+                "meta_keys": meta_keys,
+                "regex_row_split_groups": group_map,
                 "rows_preview": preview,
             })
 
