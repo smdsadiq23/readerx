@@ -2,210 +2,6 @@
  {
   "child_map_rows": [
    {
-    "parent": "SO-GENERIC-brand-1",
-    "parentfield": "child_map_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "source_key": "item_code",
-    "target_label": "Item Code (Items)"
-   },
-   {
-    "parent": "SO-GENERIC-brand-1",
-    "parentfield": "child_map_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "source_key": "desc",
-    "target_label": "Item Name (Items)"
-   },
-   {
-    "parent": "SO-GENERIC-brand-1",
-    "parentfield": "child_map_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "source_key": "Size",
-    "target_label": "Size"
-   },
-   {
-    "parent": "SO-GENERIC-brand-1",
-    "parentfield": "child_map_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "source_key": "color",
-    "target_label": "Color (Items)"
-   },
-   {
-    "parent": "SO-GENERIC-brand-1",
-    "parentfield": "child_map_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "source_key": "qty",
-    "target_label": "Quantity (Items)"
-   },
-   {
-    "parent": "SO-GENERIC-brand-1",
-    "parentfield": "child_map_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "source_key": "uom",
-    "target_label": "UOM (Items)"
-   },
-   {
-    "parent": "SO-GENERIC-brand-1",
-    "parentfield": "child_map_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "source_key": "conversion_factor",
-    "target_label": "UOM Conversion Factor (Items)"
-   }
-  ],
-  "company": "CognitionX Logic India Private Limited",
-  "doc_kind": "Sales Order",
-  "docstatus": 0,
-  "doctype": "RX Taxonomy Mapping",
-  "header_regex_rows": [
-   {
-    "key": "customer",
-    "parent": "SO-GENERIC-brand-1",
-    "parentfield": "header_regex_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "pattern": "Customer\\s+Order\\s+Details\\s*\\r?\\n\\s*([^\\n]*?)\\s+Order\\s+No\\b"
-   },
-   {
-    "key": "order_no",
-    "parent": "SO-GENERIC-brand-1",
-    "parentfield": "header_regex_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "pattern": "Order\\s*No\\s*([A-Z0-9\\-]+)"
-   },
-   {
-    "key": "style",
-    "parent": "SO-GENERIC-brand-1",
-    "parentfield": "header_regex_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "pattern": "Style\\\\s*:\\\\s*(.+?)\\\\s+Production Qty'"
-   }
-  ],
-  "is_active": 1,
-  "manual_child_default_rows": [
-   {
-    "fieldname": "uom",
-    "parent": "SO-GENERIC-brand-1",
-    "parentfield": "manual_child_default_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "value": "Nos"
-   },
-   {
-    "fieldname": "conversion_factor",
-    "parent": "SO-GENERIC-brand-1",
-    "parentfield": "manual_child_default_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "value": "1"
-   }
-  ],
-  "manual_parent_default_rows": [
-   {
-    "fieldname": "naming_series",
-    "parent": "SO-GENERIC-brand-1",
-    "parentfield": "manual_parent_default_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "value": "SAL-ORD-.YYYY.-"
-   },
-   {
-    "fieldname": "order_type",
-    "parent": "SO-GENERIC-brand-1",
-    "parentfield": "manual_parent_default_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "value": "Sales"
-   },
-   {
-    "fieldname": "company",
-    "parent": "SO-GENERIC-brand-1",
-    "parentfield": "manual_parent_default_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "value": "CognitionX Logic India Private Limited"
-   },
-   {
-    "fieldname": "currency",
-    "parent": "SO-GENERIC-brand-1",
-    "parentfield": "manual_parent_default_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "value": "INR"
-   },
-   {
-    "fieldname": "price_list",
-    "parent": "SO-GENERIC-brand-1",
-    "parentfield": "manual_parent_default_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "value": "Standard Selling"
-   }
-  ],
-  "modified": "2025-10-23 15:01:57.119421",
-  "name": "SO-GENERIC-brand-1",
-  "naming_series": "TM.-.{doc_kind}.-.{company}.-.##",
-  "notes": null,
-  "parent_map_rows": [
-   {
-    "parent": "SO-GENERIC-brand-1",
-    "parentfield": "parent_map_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "source_key": "order_type",
-    "target_label": "Order Type"
-   },
-   {
-    "parent": "SO-GENERIC-brand-1",
-    "parentfield": "parent_map_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "source_key": "order_no",
-    "target_label": "ID"
-   },
-   {
-    "parent": "SO-GENERIC-brand-1",
-    "parentfield": "parent_map_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "source_key": "company",
-    "target_label": "Company"
-   },
-   {
-    "parent": "SO-GENERIC-brand-1",
-    "parentfield": "parent_map_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "source_key": "customer",
-    "target_label": "Customer"
-   },
-   {
-    "parent": "SO-GENERIC-brand-1",
-    "parentfield": "parent_map_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "source_key": "transaction_date",
-    "target_label": "Date"
-   },
-   {
-    "parent": "SO-GENERIC-brand-1",
-    "parentfield": "parent_map_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "source_key": "naming_series",
-    "target_label": "Series"
-   },
-   {
-    "parent": "SO-GENERIC-brand-1",
-    "parentfield": "parent_map_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "source_key": "order_no",
-    "target_label": "Sales Order No"
-   },
-   {
-    "parent": "SO-GENERIC-brand-1",
-    "parentfield": "parent_map_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "source_key": "price_list",
-    "target_label": "Price List"
-   },
-   {
-    "parent": "SO-GENERIC-brand-1",
-    "parentfield": "parent_map_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "source_key": "currency",
-    "target_label": "Currency"
-   }
-  ],
-  "version": 1
- },
- {
-  "child_map_rows": [
-   {
     "parent": "ITEM-GENERIC-brand-1",
     "parentfield": "child_map_rows",
     "parenttype": "RX Taxonomy Mapping",
@@ -406,17 +202,269 @@
     "value": "100% Cotton"
    }
   ],
-  "modified": "2025-10-28 15:43:25",
+  "modified": "2025-10-30 17:14:53.356880",
   "name": "ITEM-GENERIC-brand-1",
+  "naming_series": "TM.-.{doc_kind}.-.{company}.-.##",
+  "notes": null,
+  "parent_map_rows": [],
+  "version": 1
+ },
+ {
+  "child_map_rows": [
+   {
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "child_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "item_code",
+    "target_label": "Item Code (Items)"
+   },
+   {
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "child_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "item_name",
+    "target_label": "Item Name (Items)"
+   },
+   {
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "child_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "uom",
+    "target_label": "UOM (Items)"
+   },
+   {
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "child_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "style",
+    "target_label": "Style (Items)"
+   },
+   {
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "child_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "color",
+    "target_label": "Color (Items)"
+   },
+   {
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "child_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "line_item",
+    "target_label": "Line Item (Items)"
+   },
+   {
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "child_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "Size",
+    "target_label": "Size (Items)"
+   },
+   {
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "child_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "order_qty",
+    "target_label": "Order Qty (Items)"
+   },
+   {
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "child_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "tolerance",
+    "target_label": "Tolerance Percentage (Items)"
+   },
+   {
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "child_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "qty",
+    "target_label": "Quantity (Items)"
+   },
+   {
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "child_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "ex_fty_date",
+    "target_label": "Ex Fty Date (Items)"
+   },
+   {
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "child_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "shipment_date",
+    "target_label": "Delivery Date (Items)"
+   }
+  ],
+  "company": "CognitionX Logic India Private Limited",
+  "doc_kind": "Sales Order",
+  "docstatus": 0,
+  "doctype": "RX Taxonomy Mapping",
+  "header_regex_rows": [
+   {
+    "key": "order_no",
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "header_regex_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "pattern": "Order\\s*No\\s*([A-Z0-9\\-]+)"
+   },
+   {
+    "key": "customer",
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "header_regex_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "pattern": "Customer\\s+Order\\s+Details\\s*\\r?\\n\\s*([^\\n]*?)\\s+Order\\s+No\\b"
+   },
+   {
+    "key": "style",
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "header_regex_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "pattern": "Style\\\\s*:\\\\s*(.+?)\\\\s+Production Qty'"
+   },
+   {
+    "key": "garment_item",
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "header_regex_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "pattern": "Garment\\\\s*Item\\\\s*:\\\\s*([^\\\\r\\\\n]+?)(?=\\\\s*(?:Quantity\\\\b|Qty\\\\b|Production\\\\s+Qty\\\\b|$))"
+   },
+   {
+    "key": "shipment_date",
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "header_regex_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "pattern": "Shipment\\s*Date\\s*:?\\s*(\\d{1,2}/\\d{1,2}/\\d{2,4})"
+   }
+  ],
+  "is_active": 1,
+  "manual_child_default_rows": [
+   {
+    "fieldname": "uom",
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "manual_child_default_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "value": "Nos"
+   },
+   {
+    "fieldname": "line_item",
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "manual_child_default_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "value": "10"
+   },
+   {
+    "fieldname": "tolerance",
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "manual_child_default_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "value": "2"
+   },
+   {
+    "fieldname": "ex_fty_date",
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "manual_child_default_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "value": ""
+   }
+  ],
+  "manual_parent_default_rows": [
+   {
+    "fieldname": "order_type",
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "manual_parent_default_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "value": "Sales"
+   },
+   {
+    "fieldname": "fob",
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "manual_parent_default_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "value": "200"
+   },
+   {
+    "fieldname": "company",
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "manual_parent_default_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "value": "CognitionX Logic India Private Limited"
+   },
+   {
+    "fieldname": "currency",
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "manual_parent_default_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "value": "INR"
+   },
+   {
+    "fieldname": "source_warehouse",
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "manual_parent_default_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "value": "Finished Goods - CA"
+   }
+  ],
+  "modified": "2025-10-31 18:48:52.611491",
+  "name": "SO-GENERIC-brand-1",
   "naming_series": "TM.-.{doc_kind}.-.{company}.-.##",
   "notes": null,
   "parent_map_rows": [
    {
-    "parent": "ITEM-GENERIC-brand-1",
+    "parent": "SO-GENERIC-brand-1",
     "parentfield": "parent_map_rows",
     "parenttype": "RX Taxonomy Mapping",
-    "source_key": "garment_item",
-    "target_label": "Item Name"
+    "source_key": "order_no",
+    "target_label": "Sales Order No"
+   },
+   {
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "parent_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "customer",
+    "target_label": "Customer"
+   },
+   {
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "parent_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "order_type",
+    "target_label": "Order Type"
+   },
+   {
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "parent_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "fob",
+    "target_label": "FOB"
+   },
+   {
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "parent_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "company",
+    "target_label": "Company"
+   },
+   {
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "parent_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "currency",
+    "target_label": "Currency"
+   },
+   {
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "parent_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "source_warehouse",
+    "target_label": "Set Source Warehouse"
+   },
+   {
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "parent_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "shipment_date",
+    "target_label": "Delivery Date"
    }
   ],
   "version": 1

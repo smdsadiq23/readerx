@@ -2,6 +2,249 @@
  {
   "column_hint_rows": [
    {
+    "hint_key": "text_fallback.header_match",
+    "hint_value": "Color/Size",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "text_fallback.total_key",
+    "hint_value": "Total",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "text_fallback.join_wrapped_lines",
+    "hint_value": "1",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "input_date_format",
+    "hint_value": "%d/%m/%Y",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "output_date_format",
+    "hint_value": "%Y-%m-%d",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "regex.row_split",
+    "hint_value": "^\\s*(?P<style>[^-\\n]+)\\s*-\\s*(?P<color>[^-\\n]+)\\s*-\\s*(?P<tail>.+?)\\s*$",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "output_keys.color",
+    "hint_value": "colour_name",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "rowid.cleanup_patterns",
+    "hint_value": "[\"\\\\s*\\\\[Production Qty\\\\]\\\\s*$\"]",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "color.cleanup_patterns",
+    "hint_value": "[\"\\\\s*\\\\[Production Qty\\\\]\\\\s*$\"]",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "color.extract_regex",
+    "hint_value": "[\"(?:^|\\])\\s*(?P<color>[A-Za-z][A-Za-z\\s/\\-()]{1,})$\"]",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "color.trailing_alpha_regex",
+    "hint_value": "(?P<color>[A-Za-z][A-Za-z\\s/\\-()]{1,})$",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "ignored_labels",
+    "hint_value": "[\"color/size\",\"production qty\",\"prepared by\",\"verified by\",\"approved by\",\"forwared by\",\"total\"]",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "item.is_manual_code_generation",
+    "hint_value": "1",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "style.gender_regex",
+    "hint_value": "(?P&lt;gender&gt;BOYS?|GIRLS?|MEN(?:\\'S|S)?|WOMEN(?:\\'S|S)?|UNISEX)",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "text_fallback.wrap_merge_window",
+    "hint_value": "2",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "text_fallback.min_sizes",
+    "hint_value": "3",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "text_fallback.max_sizes",
+    "hint_value": "12",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   }
+  ],
+  "company": "CognitionX Logic India Private Limited",
+  "doc_kind": "Item",
+  "docstatus": 0,
+  "doctype": "RX Parsing Config",
+  "export_header_rows": [
+   {
+    "header_label": "Item Code",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "export_header_rows",
+    "parenttype": "RX Parsing Config",
+    "position": 1
+   },
+   {
+    "header_label": "Item Name",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "export_header_rows",
+    "parenttype": "RX Parsing Config",
+    "position": 2
+   },
+   {
+    "header_label": "Item Group",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "export_header_rows",
+    "parenttype": "RX Parsing Config",
+    "position": 3
+   },
+   {
+    "header_label": "Default Unit of Measure",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "export_header_rows",
+    "parenttype": "RX Parsing Config",
+    "position": 4
+   },
+   {
+    "header_label": "Brand",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "export_header_rows",
+    "parenttype": "RX Parsing Config",
+    "position": 5
+   },
+   {
+    "header_label": "Style Master",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "export_header_rows",
+    "parenttype": "RX Parsing Config",
+    "position": 6
+   },
+   {
+    "header_label": "Is Manual Code Generation",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "export_header_rows",
+    "parenttype": "RX Parsing Config",
+    "position": 7
+   },
+   {
+    "header_label": "Season",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "export_header_rows",
+    "parenttype": "RX Parsing Config",
+    "position": 8
+   },
+   {
+    "header_label": "Construction Type",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "export_header_rows",
+    "parenttype": "RX Parsing Config",
+    "position": 9
+   },
+   {
+    "header_label": "Size Filter",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "export_header_rows",
+    "parenttype": "RX Parsing Config",
+    "position": 10
+   },
+   {
+    "header_label": "Size Standard",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "export_header_rows",
+    "parenttype": "RX Parsing Config",
+    "position": 11
+   },
+   {
+    "header_label": "Material Composition",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "export_header_rows",
+    "parenttype": "RX Parsing Config",
+    "position": 12
+   },
+   {
+    "header_label": "Colour Name",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "export_header_rows",
+    "parenttype": "RX Parsing Config",
+    "position": 20
+   },
+   {
+    "header_label": "Colour Code",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "export_header_rows",
+    "parenttype": "RX Parsing Config",
+    "position": 21
+   },
+   {
+    "header_label": "Gender",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "export_header_rows",
+    "parenttype": "RX Parsing Config",
+    "position": 22
+   }
+  ],
+  "format_label": "brand-1",
+  "is_active": 1,
+  "keyword_rows": [],
+  "layout_type": "matrix",
+  "matrix_hint_rows": [],
+  "modified": "2025-10-28 18:26:52",
+  "name": "ITEM-Format-brand-1",
+  "naming_series": "PC.-.{doc_kind}.-.{company}.-.{format_label}.-.##",
+  "taxonomy": "ITEM-GENERIC-brand-1"
+ },
+ {
+  "column_hint_rows": [
+   {
     "hint_key": "table_header_match",
     "hint_value": "Color/Size",
     "parent": "SO-Format-brand-1",
@@ -220,14 +463,28 @@
    },
    {
     "hint_key": "color.extract_regex",
-    "hint_value": "[\"(?:^|\\])\\s*(?P<color>[A-Za-z][A-Za-z\\s/\\-()]{1,})$\"]",
+    "hint_value": "[\"(?:^|\\])\\s*(?P&lt;color&gt;[A-Za-z][A-Za-z\\s/\\-()]{1,})$\"]",
     "parent": "SO-Format-brand-1",
     "parentfield": "column_hint_rows",
     "parenttype": "RX Parsing Config"
    },
    {
     "hint_key": "color.trailing_alpha_regex",
-    "hint_value": "(?P<color>[A-Za-z][A-Za-z\\s/\\-()]{1,})$",
+    "hint_value": "(?P&lt;color&gt;[A-Za-z][A-Za-z\\s/\\-()]{1,})$",
+    "parent": "SO-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "item.item_code_format",
+    "hint_value": "FG-{style}-{color}",
+    "parent": "SO-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
+    "hint_key": "item.tolerance_percent",
+    "hint_value": "2",
     "parent": "SO-Format-brand-1",
     "parentfield": "column_hint_rows",
     "parenttype": "RX Parsing Config"
@@ -239,429 +496,144 @@
   "doctype": "RX Parsing Config",
   "export_header_rows": [
    {
-    "header_label": "ID",
-    "parent": "SO-Format-brand-1",
-    "parentfield": "export_header_rows",
-    "parenttype": "RX Parsing Config",
-    "position": 1
-   },
-   {
-    "header_label": "Series",
-    "parent": "SO-Format-brand-1",
-    "parentfield": "export_header_rows",
-    "parenttype": "RX Parsing Config",
-    "position": 2
-   },
-   {
     "header_label": "Sales Order No",
     "parent": "SO-Format-brand-1",
     "parentfield": "export_header_rows",
     "parenttype": "RX Parsing Config",
-    "position": 3
+    "position": 1
    },
    {
     "header_label": "Customer",
     "parent": "SO-Format-brand-1",
     "parentfield": "export_header_rows",
     "parenttype": "RX Parsing Config",
-    "position": 4
+    "position": 2
    },
    {
     "header_label": "Order Type",
     "parent": "SO-Format-brand-1",
     "parentfield": "export_header_rows",
     "parenttype": "RX Parsing Config",
-    "position": 5
-   },
-   {
-    "header_label": "Date",
-    "parent": "SO-Format-brand-1",
-    "parentfield": "export_header_rows",
-    "parenttype": "RX Parsing Config",
-    "position": 6
+    "position": 3
    },
    {
     "header_label": "FOB",
     "parent": "SO-Format-brand-1",
     "parentfield": "export_header_rows",
     "parenttype": "RX Parsing Config",
-    "position": 7
+    "position": 4
    },
    {
     "header_label": "Company",
     "parent": "SO-Format-brand-1",
     "parentfield": "export_header_rows",
     "parenttype": "RX Parsing Config",
-    "position": 8
+    "position": 5
    },
    {
     "header_label": "Currency",
     "parent": "SO-Format-brand-1",
     "parentfield": "export_header_rows",
     "parenttype": "RX Parsing Config",
-    "position": 9
+    "position": 6
    },
    {
-    "header_label": "Exchange Rate",
+    "header_label": "Set Source Warehouse",
     "parent": "SO-Format-brand-1",
     "parentfield": "export_header_rows",
     "parenttype": "RX Parsing Config",
-    "position": 10
+    "position": 7
    },
    {
-    "header_label": "Price List",
+    "header_label": "Delivery Date",
     "parent": "SO-Format-brand-1",
     "parentfield": "export_header_rows",
     "parenttype": "RX Parsing Config",
-    "position": 11
-   },
-   {
-    "header_label": "Price List Currency",
-    "parent": "SO-Format-brand-1",
-    "parentfield": "export_header_rows",
-    "parenttype": "RX Parsing Config",
-    "position": 12
-   },
-   {
-    "header_label": "Price List Exchange Rate",
-    "parent": "SO-Format-brand-1",
-    "parentfield": "export_header_rows",
-    "parenttype": "RX Parsing Config",
-    "position": 13
-   },
-   {
-    "header_label": "Status",
-    "parent": "SO-Format-brand-1",
-    "parentfield": "export_header_rows",
-    "parenttype": "RX Parsing Config",
-    "position": 14
-   },
-   {
-    "header_label": "ID (Items)",
-    "parent": "SO-Format-brand-1",
-    "parentfield": "export_header_rows",
-    "parenttype": "RX Parsing Config",
-    "position": 15
-   },
-   {
-    "header_label": "Allocated Qty for Work orders (Items)",
-    "parent": "SO-Format-brand-1",
-    "parentfield": "export_header_rows",
-    "parenttype": "RX Parsing Config",
-    "position": 16
+    "position": 8
    },
    {
     "header_label": "Item Code (Items)",
     "parent": "SO-Format-brand-1",
     "parentfield": "export_header_rows",
     "parenttype": "RX Parsing Config",
-    "position": 17
+    "position": 9
    },
    {
     "header_label": "Item Name (Items)",
     "parent": "SO-Format-brand-1",
     "parentfield": "export_header_rows",
     "parenttype": "RX Parsing Config",
-    "position": 18
-   },
-   {
-    "header_label": "Order Qty (Items)",
-    "parent": "SO-Format-brand-1",
-    "parentfield": "export_header_rows",
-    "parenttype": "RX Parsing Config",
-    "position": 19
-   },
-   {
-    "header_label": "Pending Qty for Work orders (Items)",
-    "parent": "SO-Format-brand-1",
-    "parentfield": "export_header_rows",
-    "parenttype": "RX Parsing Config",
-    "position": 20
-   },
-   {
-    "header_label": "Quantity (Items)",
-    "parent": "SO-Format-brand-1",
-    "parentfield": "export_header_rows",
-    "parenttype": "RX Parsing Config",
-    "position": 21
-   },
-   {
-    "header_label": "Tolerance Percentage (Items)",
-    "parent": "SO-Format-brand-1",
-    "parentfield": "export_header_rows",
-    "parenttype": "RX Parsing Config",
-    "position": 22
+    "position": 10
    },
    {
     "header_label": "UOM (Items)",
     "parent": "SO-Format-brand-1",
     "parentfield": "export_header_rows",
     "parenttype": "RX Parsing Config",
-    "position": 23
+    "position": 11
    },
    {
-    "header_label": "UOM Conversion Factor (Items)",
+    "header_label": "Style (Items)",
     "parent": "SO-Format-brand-1",
     "parentfield": "export_header_rows",
     "parenttype": "RX Parsing Config",
-    "position": 24
+    "position": 12
    },
    {
     "header_label": "Color (Items)",
     "parent": "SO-Format-brand-1",
     "parentfield": "export_header_rows",
     "parenttype": "RX Parsing Config",
-    "position": 25
+    "position": 13
    },
    {
-    "header_label": "Size",
+    "header_label": "Line Item (Items)",
     "parent": "SO-Format-brand-1",
     "parentfield": "export_header_rows",
     "parenttype": "RX Parsing Config",
-    "position": 26
-   }
-  ],
-  "format_label": "brand-1",
-  "is_active": 1,
-  "keyword_rows": [],
-  "layout_type": "matrix",
-  "matrix_hint_rows": [],
-  "modified": "2025-10-23 13:46:29.834732",
-  "name": "SO-Format-brand-1",
-  "naming_series": "PC.-.{doc_kind}.-.{company}.-.{format_label}.-.##",
-  "taxonomy": "SO-GENERIC-brand-1"
- },
- {
-  "column_hint_rows": [
-   {
-    "hint_key": "text_fallback.header_match",
-    "hint_value": "Color/Size",
-    "parent": "ITEM-Format-brand-1",
-    "parentfield": "column_hint_rows",
-    "parenttype": "RX Parsing Config"
+    "position": 14
    },
    {
-    "hint_key": "text_fallback.total_key",
-    "hint_value": "Total",
-    "parent": "ITEM-Format-brand-1",
-    "parentfield": "column_hint_rows",
-    "parenttype": "RX Parsing Config"
-   },
-   {
-    "hint_key": "text_fallback.join_wrapped_lines",
-    "hint_value": "1",
-    "parent": "ITEM-Format-brand-1",
-    "parentfield": "column_hint_rows",
-    "parenttype": "RX Parsing Config"
-   },
-   {
-    "hint_key": "input_date_format",
-    "hint_value": "%d/%m/%Y",
-    "parent": "ITEM-Format-brand-1",
-    "parentfield": "column_hint_rows",
-    "parenttype": "RX Parsing Config"
-   },
-   {
-    "hint_key": "output_date_format",
-    "hint_value": "%Y-%m-%d",
-    "parent": "ITEM-Format-brand-1",
-    "parentfield": "column_hint_rows",
-    "parenttype": "RX Parsing Config"
-   },
-   {
-    "hint_key": "regex.row_split",
-    "hint_value": "^\\s*(?P<style>[^-\\n]+)\\s*-\\s*(?P<color>[^-\\n]+)\\s*-\\s*(?P<tail>.+?)\\s*$",
-    "parent": "ITEM-Format-brand-1",
-    "parentfield": "column_hint_rows",
-    "parenttype": "RX Parsing Config"
-   },
-   {
-    "hint_key": "output_keys.color",
-    "hint_value": "colour_name",
-    "parent": "ITEM-Format-brand-1",
-    "parentfield": "column_hint_rows",
-    "parenttype": "RX Parsing Config"
-   },
-   {
-    "hint_key": "rowid.cleanup_patterns",
-    "hint_value": "[\"\\\\s*\\\\[Production Qty\\\\]\\\\s*$\"]",
-    "parent": "ITEM-Format-brand-1",
-    "parentfield": "column_hint_rows",
-    "parenttype": "RX Parsing Config"
-   },
-   {
-    "hint_key": "color.cleanup_patterns",
-    "hint_value": "[\"\\\\s*\\\\[Production Qty\\\\]\\\\s*$\"]",
-    "parent": "ITEM-Format-brand-1",
-    "parentfield": "column_hint_rows",
-    "parenttype": "RX Parsing Config"
-   },
-   {
-    "hint_key": "color.extract_regex",
-    "hint_value": "[\"(?:^|\\])\\s*(?P<color>[A-Za-z][A-Za-z\\s/\\-()]{1,})$\"]",
-    "parent": "ITEM-Format-brand-1",
-    "parentfield": "column_hint_rows",
-    "parenttype": "RX Parsing Config"
-   },
-   {
-    "hint_key": "color.trailing_alpha_regex",
-    "hint_value": "(?P<color>[A-Za-z][A-Za-z\\s/\\-()]{1,})$",
-    "parent": "ITEM-Format-brand-1",
-    "parentfield": "column_hint_rows",
-    "parenttype": "RX Parsing Config"
-   },
-   {
-    "hint_key": "ignored_labels",
-    "hint_value": "[\"color/size\",\"production qty\",\"prepared by\",\"verified by\",\"approved by\",\"forwared by\",\"total\"]",
-    "parent": "ITEM-Format-brand-1",
-    "parentfield": "column_hint_rows",
-    "parenttype": "RX Parsing Config"
-   },
-   {
-    "hint_key": "item.is_manual_code_generation",
-    "hint_value": "1",
-    "parent": "ITEM-Format-brand-1",
-    "parentfield": "column_hint_rows",
-    "parenttype": "RX Parsing Config"
-   },
-   {
-    "hint_key": "style.gender_regex",
-    "hint_value": "(?P<gender>BOYS?|GIRLS?|MEN(?:\\'S|S)?|WOMEN(?:\\'S|S)?|UNISEX)",
-    "parent": "ITEM-Format-brand-1",
-    "parentfield": "column_hint_rows",
-    "parenttype": "RX Parsing Config"
-   },
-   {
-    "hint_key": "text_fallback.wrap_merge_window",
-    "hint_value": "2",
-    "parent": "ITEM-Format-brand-1",
-    "parentfield": "column_hint_rows",
-    "parenttype": "RX Parsing Config"
-   },
-   {
-    "hint_key": "text_fallback.min_sizes",
-    "hint_value": "3",
-    "parent": "ITEM-Format-brand-1",
-    "parentfield": "column_hint_rows",
-    "parenttype": "RX Parsing Config"
-   },
-   {
-    "hint_key": "text_fallback.max_sizes",
-    "hint_value": "12",
-    "parent": "ITEM-Format-brand-1",
-    "parentfield": "column_hint_rows",
-    "parenttype": "RX Parsing Config"
-   }
-  ],
-  "company": "CognitionX Logic India Private Limited",
-  "doc_kind": "Item",
-  "docstatus": 0,
-  "doctype": "RX Parsing Config",
-  "export_header_rows": [
-   {
-    "header_label": "Item Code",
-    "parent": "ITEM-Format-brand-1",
+    "header_label": "Size (Items)",
+    "parent": "SO-Format-brand-1",
     "parentfield": "export_header_rows",
     "parenttype": "RX Parsing Config",
-    "position": 1
+    "position": 15
    },
    {
-    "header_label": "Item Name",
-    "parent": "ITEM-Format-brand-1",
+    "header_label": "Order Qty (Items)",
+    "parent": "SO-Format-brand-1",
     "parentfield": "export_header_rows",
     "parenttype": "RX Parsing Config",
-    "position": 2
+    "position": 16
    },
    {
-    "header_label": "Item Group",
-    "parent": "ITEM-Format-brand-1",
+    "header_label": "Tolerance Percentage (Items)",
+    "parent": "SO-Format-brand-1",
     "parentfield": "export_header_rows",
     "parenttype": "RX Parsing Config",
-    "position": 3
+    "position": 17
    },
    {
-    "header_label": "Default Unit of Measure",
-    "parent": "ITEM-Format-brand-1",
+    "header_label": "Quantity (Items)",
+    "parent": "SO-Format-brand-1",
     "parentfield": "export_header_rows",
     "parenttype": "RX Parsing Config",
-    "position": 4
+    "position": 18
    },
    {
-    "header_label": "Brand",
-    "parent": "ITEM-Format-brand-1",
+    "header_label": "Ex Fty Date (Items)",
+    "parent": "SO-Format-brand-1",
     "parentfield": "export_header_rows",
     "parenttype": "RX Parsing Config",
-    "position": 5
+    "position": 19
    },
    {
-    "header_label": "Style Master",
-    "parent": "ITEM-Format-brand-1",
-    "parentfield": "export_header_rows",
-    "parenttype": "RX Parsing Config",
-    "position": 6
-   },
-   {
-    "header_label": "Is Manual Code Generation",
-    "parent": "ITEM-Format-brand-1",
-    "parentfield": "export_header_rows",
-    "parenttype": "RX Parsing Config",
-    "position": 7
-   },
-   {
-    "header_label": "Season",
-    "parent": "ITEM-Format-brand-1",
-    "parentfield": "export_header_rows",
-    "parenttype": "RX Parsing Config",
-    "position": 8
-   },
-   {
-    "header_label": "Construction Type",
-    "parent": "ITEM-Format-brand-1",
-    "parentfield": "export_header_rows",
-    "parenttype": "RX Parsing Config",
-    "position": 9
-   },
-   {
-    "header_label": "Size Filter",
-    "parent": "ITEM-Format-brand-1",
-    "parentfield": "export_header_rows",
-    "parenttype": "RX Parsing Config",
-    "position": 10
-   },
-   {
-    "header_label": "Size Standard",
-    "parent": "ITEM-Format-brand-1",
-    "parentfield": "export_header_rows",
-    "parenttype": "RX Parsing Config",
-    "position": 11
-   },
-   {
-    "header_label": "Material Composition",
-    "parent": "ITEM-Format-brand-1",
-    "parentfield": "export_header_rows",
-    "parenttype": "RX Parsing Config",
-    "position": 12
-   },
-   {
-    "header_label": "Colour Name",
-    "parent": "ITEM-Format-brand-1",
+    "header_label": "Delivery Date (Items)",
+    "parent": "SO-Format-brand-1",
     "parentfield": "export_header_rows",
     "parenttype": "RX Parsing Config",
     "position": 20
-   },
-   {
-    "header_label": "Colour Code",
-    "parent": "ITEM-Format-brand-1",
-    "parentfield": "export_header_rows",
-    "parenttype": "RX Parsing Config",
-    "position": 21
-   },
-   {
-    "header_label": "Gender",
-    "parent": "ITEM-Format-brand-1",
-    "parentfield": "export_header_rows",
-    "parenttype": "RX Parsing Config",
-    "position": 22
    }
   ],
   "format_label": "brand-1",
@@ -669,9 +641,9 @@
   "keyword_rows": [],
   "layout_type": "matrix",
   "matrix_hint_rows": [],
-  "modified": "2025-10-28 18:26:52",
-  "name": "ITEM-Format-brand-1",
+  "modified": "2025-10-30 17:24:17.557545",
+  "name": "SO-Format-brand-1",
   "naming_series": "PC.-.{doc_kind}.-.{company}.-.{format_label}.-.##",
-  "taxonomy": "ITEM-GENERIC-brand-1"
+  "taxonomy": "SO-GENERIC-brand-1"
  }
 ]
