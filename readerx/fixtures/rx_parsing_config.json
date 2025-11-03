@@ -9,6 +9,13 @@
     "parenttype": "RX Parsing Config"
    },
    {
+    "hint_key": "regex.row_split_groups",
+    "hint_value": "{\"style\":\"sty\",\"color\":\"color\"}",
+    "parent": "ITEM-Format-brand-1",
+    "parentfield": "column_hint_rows",
+    "parenttype": "RX Parsing Config"
+   },
+   {
     "hint_key": "text_fallback.total_key",
     "hint_value": "Total",
     "parent": "ITEM-Format-brand-1",
