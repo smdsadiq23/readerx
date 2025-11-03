@@ -503,7 +503,7 @@ class ItemParser(BaseParser):
                 # PATCH: derive gender from both header Style and row style
                 gender_source = " ".join([meta.get("style") or "", style_master or ""]).strip()
                 gender = _gender_from_style(gender_source, hints)
-
+                
                 color_code = _color_code(color_name, hints)
 
                 try:
@@ -515,7 +515,7 @@ class ItemParser(BaseParser):
                         style=style_master.replace(" ", "")
                     )
                 except Exception:
-                    code_raw = f"FG-{order_no}-{color_code or color_name.replace(' ', '')}"
+                    code_raw = f"FG-{style_master.replace(" ", "")}-{color_code or color_name.replace(' ', '')}"
 
                 code = _sanitize_code(code_raw)
 

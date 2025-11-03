@@ -1,13 +1,15 @@
 # apps/readerx/readerx/parsers/so.py
-import json, re
+import json
+import re
+import math
 from datetime import datetime
 from typing import List, Dict, Optional, Any
 from html import unescape as _html_unescape
-import math
+from collections import OrderedDict
 
 from readerx.parsers.base import BaseParser
 
-# Frappe logging --------------------------------------------------------------
+# ---------- Frappe logging ----------
 try:
     import frappe
 except Exception:
@@ -27,7 +29,7 @@ def _elog(title: str, payload: Any):
             pass
 
 
-# ---------- generic helpers ----------
+# ---------- helpers ----------
 def _norm_date(s: Optional[str], in_fmt: str, out_fmt: str) -> Optional[str]:
     if not s:
         return None
@@ -64,13 +66,11 @@ def _get(h: Dict[str, Any], key: str, default=None):
     if "." in key:
         parts = key.split(".")
         cur = h
-        ok = True
         for p in parts:
             if not isinstance(cur, dict) or p not in cur:
-                ok = False
                 break
             cur = cur[p]
-        if ok:
+        else:
             return cur
         grp, leaf = key.split(".", 1)
         grp_val = h.get(grp)
@@ -84,7 +84,7 @@ def _get_list(h: Dict[str, Any], key: str) -> List[str]:
 
 
 def _safe_compile(pat: Optional[str], flags=0, label: str = "") -> Optional[re.Pattern]:
-    """Compile DB regexes safely (handles < > &amp;), log on failure."""
+    """Compile DB regexes safely (handles HTML entities), log on failure."""
     if not pat:
         return None
     s = _html_unescape(pat)
@@ -92,12 +92,10 @@ def _safe_compile(pat: Optional[str], flags=0, label: str = "") -> Optional[re.P
         return re.compile(s, flags)
     except re.error:
         try:
-            s2 = s.replace("<", "<").replace(">", ">").replace("&amp;", "&")
+            s2 = s.replace("&amp;", "&")
             return re.compile(s2, flags)
         except re.error as e2:
-            _elog("ReaderX: bad regex pattern", {
-                "label": label, "original": pat, "after_unescape": s, "error": str(e2)
-            })
+            _elog("ReaderX: bad regex pattern", {"label": label, "original": pat, "unescaped": s, "error": str(e2)})
             return None
 
 
@@ -125,13 +123,10 @@ def _merge_wrapped_lines(lines: List[str], need_nums: int, num_token: str, looka
     if need_nums <= 0:
         return lines
     NUM_RX = re.compile(rf"({num_token})")
-    out = []
-    i = 0
-    N = len(lines)
+    out, i, N = [], 0, len(lines)
     while i < N:
         cur = lines[i]
-        cur_nums = len(list(NUM_RX.finditer(cur)))
-        if cur_nums >= need_nums:
+        if len(list(NUM_RX.finditer(cur))) >= need_nums:
             out.append(cur)
             i += 1
             continue
@@ -141,19 +136,17 @@ def _merge_wrapped_lines(lines: List[str], need_nums: int, num_token: str, looka
             if i + k >= N:
                 break
             candidate = merged + " " + lines[i + k]
-            cand_nums = len(list(NUM_RX.finditer(candidate)))
-            merged = candidate
-            if cand_nums >= need_nums:
+            if len(list(NUM_RX.finditer(candidate))) >= need_nums:
+                merged = candidate
                 consumed = k
                 break
+            merged = candidate
         out.append(merged)
         i += consumed + 1
     return out
 
 
-def _sizes_from_header_block(lines: List[str],
-                             header_key: str = "Color/Size",
-                             total_key: str = "Total") -> List[str]:
+def _sizes_from_header_block(lines: List[str], header_key: str = "Color/Size", total_key: str = "Total") -> List[str]:
     """Find size labels near the 'Color/Size' header (same line or next line)."""
     H = header_key.lower()
     T = total_key.lower()
@@ -161,10 +154,7 @@ def _sizes_from_header_block(lines: List[str],
         s = (ln or "").strip()
         low = s.lower()
         if H in low:
-            try:
-                hpos = low.index(H) + len(H)
-            except ValueError:
-                hpos = 0
+            hpos = low.find(H) + len(H)
             same = re.sub(r"\[[^\]]*\]", "", s[hpos:]).strip()
             same_low = same.lower()
             if T in same_low:
@@ -173,8 +163,7 @@ def _sizes_from_header_block(lines: List[str],
             if 2 <= len(toks) <= 16:
                 return toks
             if i + 1 < len(lines):
-                nxt = (lines[i + 1] or "").strip()
-                nxt = re.sub(r"\[[^\]]*\]", "", nxt)
+                nxt = re.sub(r"\[[^\]]*\]", "", (lines[i + 1] or "").strip())
                 nxt_low = nxt.lower()
                 if T in nxt_low:
                     nxt = nxt[: nxt_low.index(T)].strip()
@@ -195,11 +184,7 @@ def _apply_cleanups(text: str, patterns: List[str]) -> str:
 
 
 def _extract_color(rowid: str, hints: Dict[str, Any], default_rowid: str) -> str:
-    """
-    1) Try config regex(es) in color.extract_regex (must have (?P<color>...)).
-    2) Else use trailing alpha fallback (configurable via color.trailing_alpha_regex).
-    3) Else return default_rowid.
-    """
+    """1) color.extract_regex (?P<color>), 2) color.trailing_alpha_regex, 3) fallback to rowid."""
     for pat in _get_list(hints, "color.extract_regex"):
         try:
             m = re.search(_html_unescape(pat), rowid, flags=re.I)
@@ -210,8 +195,7 @@ def _extract_color(rowid: str, hints: Dict[str, Any], default_rowid: str) -> str
             if c:
                 return c
 
-    trailing_pat = _get(hints, "color.trailing_alpha_regex",
-                        r"(?P<color>[A-Za-z][A-Za-z\s/\-()]{1,})$")
+    trailing_pat = _get(hints, "color.trailing_alpha_regex", r"(?P<color>[A-Za-z][A-Za-z\s/\-()]{1,})$")
     try:
         m2 = re.search(_html_unescape(trailing_pat), rowid, flags=re.I)
     except re.error:
@@ -228,6 +212,17 @@ def _sanitize_code(s: str) -> str:
     return re.sub(r"[^A-Za-z0-9\-]+", "", s or "")
 
 
+def _group_color(raw_data: List[tuple]) -> "OrderedDict[tuple, list]":
+    """Group by (style, color) preserving order."""
+    groups: "OrderedDict[tuple, list]" = OrderedDict()
+    for color, size, qty, style in raw_data:
+        key = ((style or ""), (color or ""))
+        if key not in groups:
+            groups[key] = []
+        groups[key].append((size, qty))
+    return groups
+
+
 # ---------- parser ----------
 class SOParser(BaseParser):
     key = "so"
@@ -236,29 +231,60 @@ class SOParser(BaseParser):
         try:
             hints: Dict[str, Any] = cfg.get("column_hints_json") or {}
             header_rx: Dict[str, str] = cfg.get("header_regex_json") or {}
-            debug_on = _truthy(_get(hints, "debug.log", "0"))
 
-            # Output keys
+            # Allow configurable meta keys referenced by child rows / code formats
+            meta_keys = {
+                "style": _get(hints, "meta_keys.style", "style"),
+                "garment_item": _get(hints, "meta_keys.garment_item", "garment_item"),
+                "shipment_date": _get(hints, "meta_keys.shipment_date", "shipment_date"),
+                "order_no": _get(hints, "meta_keys.order_no", "order_no"),
+                "customer": _get(hints, "meta_keys.customer", "customer"),
+            }
+
+            # Child/output key names (so we don't hardcode "Size", "color", "qty", etc.)
             out_keys = _get(hints, "output_keys", {}) or {}
             key_color = _get(out_keys, "color", "color")
-            key_size  = _get(out_keys, "size",  "Size")
-            key_qty   = _get(out_keys, "qty",   "Line Item Quantity")
+            key_size = _get(out_keys, "size", "Size")
+            key_qty = _get(out_keys, "qty", "qty")
+            key_order_qty = _get(out_keys, "order_qty", "order_qty")
+            key_item_code = _get(out_keys, "item_code", "item_code")
+            key_item_name = _get(out_keys, "item_name", "item_name")
+            key_tolerance = _get(out_keys, "tolerance", "tolerance")
+            key_uom = _get(out_keys, "uom", "uom")
+            key_ex_fty = _get(out_keys, "ex_fty_date", "ex_fty_date")
+            key_shipdate = _get(out_keys, "shipment_date", "shipment_date")
+            key_style = _get(out_keys, "style", "style")
+            key_line_item = _get(out_keys, "line_item", "line_item")
+
+            # Item naming/format configs
+            item_code_fmt = _get(hints, "item.item_code_format", "FG-{style}-{color}")
+            item_name_order = _get_list(hints, "item.item_name_order") or ["garment_item", "style", "item_code"]
+            default_uom = _get(hints, "item.default_uom", None)
+
+            # Tolerance & numbering configs
+            try:
+                tolerance_pct = float(_get(hints, "item.tolerance_percent", "2"))
+            except Exception:
+                tolerance_pct = 2.0
+            try:
+                li_start = int(_get(hints, "line_item.start", "10"))
+            except Exception:
+                li_start = 10
+            try:
+                li_step = int(_get(hints, "line_item.step", "10"))
+            except Exception:
+                li_step = 10
 
             # Date formats
-            in_fmt  = _get(hints, "input_date_format",  "%d/%m/%Y")
+            in_fmt = _get(hints, "input_date_format", "%d/%m/%Y")
             out_fmt = _get(hints, "output_date_format", "%Y-%m-%d")
 
-            # tokens to skip entire lines (lowercased contains-check)
+            # Filters & patterns
             ignored_tokens = [t.lower() for t in _get_list(hints, "ignored_labels")]
-
-            # Row split regex
             row_split_pat = _get(hints, "regex.row_split") or (_get(hints, "regex", {}) or {}).get("row_split")
             SPLIT = _safe_compile(row_split_pat, re.I, label="regex.row_split")
-
-            # Require rowid to match split?
             must_match_split = _truthy(_get(hints, "rowid.must_match_split", "0"))
 
-            # Numeric token & total tolerance
             NUM = _get(hints, "number_token_regex", r"\d+(?:,\d{3})*(?:\.\d+)?")
             has_total = _truthy(_get(hints, "row_total.has_total", "1"))
             tol = None
@@ -268,12 +294,11 @@ class SOParser(BaseParser):
                 except Exception:
                     tol = None
 
-            # Quantity parsing
-            qty_primary  = _safe_compile(_get(hints, "matrix.qty_clean_regex", r"([0-9.,]+)"), re.I, "matrix.qty_clean_regex")
-            qfb          = _get(hints, "qty.fallback_regex")
+            qty_primary = _safe_compile(_get(hints, "matrix.qty_clean_regex", r"([0-9.,]+)"), re.I, "matrix.qty_clean_regex")
+            qfb = _get(hints, "qty.fallback_regex")
             qty_fallback = _safe_compile(qfb, re.I, "qty.fallback_regex") if isinstance(qfb, str) else None
 
-            # --- Read PDF text
+            # Read PDF
             import pdfplumber
             texts: List[str] = []
             with pdfplumber.open(pdf_path) as pdf:
@@ -283,7 +308,7 @@ class SOParser(BaseParser):
             lines_all = [(ln or "").strip() for ln in full_text.splitlines()]
             nonempty_lines = [ln for ln in lines_all if ln]
 
-            # --- Meta via header regexes
+            # Meta via header regexes (normalize date-like keys)
             meta: Dict[str, Optional[str]] = {}
             for k, pat in (header_rx or {}).items():
                 rx = _safe_compile(pat, re.I, f"header_regex.{k}")
@@ -296,32 +321,25 @@ class SOParser(BaseParser):
                 else:
                     val = m.group(1) if m.lastindex else m.group(0)
                     meta[k] = (_norm_date(val, in_fmt, out_fmt)
-                               if k in {"transaction_date","posting_date","delivery_date","shipment_date"}
+                               if k in {"transaction_date", "posting_date", "delivery_date", "shipment_date"}
                                else val.strip())
 
-            # --- Size labels
+            # Size labels
             size_labels_cfg = _get_list(hints, "text_fallback.size_labels")
             if size_labels_cfg:
                 size_labels = size_labels_cfg
             else:
                 header_key = str(_get(hints, "text_fallback.header_match", "Color/Size"))
-                total_key  = str(_get(hints, "text_fallback.total_key",  "Total"))
+                total_key = str(_get(hints, "text_fallback.total_key", "Total"))
                 size_labels = _sizes_from_header_block(nonempty_lines, header_key, total_key)
-                if not size_labels:
-                    size_labels = _sizes_from_header_block(nonempty_lines, header_key, total_key)
 
-            # --- Filter AFTER header detection
+            # Filter lines AFTER header detection
             if ignored_tokens:
-                data_lines: List[str] = []
-                for s in nonempty_lines:
-                    low = s.lower()
-                    if any(tok in low for tok in ignored_tokens):
-                        continue
-                    data_lines.append(s)
+                data_lines = [s for s in nonempty_lines if not any(tok in s.lower() for tok in ignored_tokens)]
             else:
                 data_lines = nonempty_lines
 
-            # --- Sizing heuristics & wrap merge
+            # How many sizes?
             try:
                 min_sizes = int(_get(hints, "text_fallback.min_sizes", 3))
             except Exception:
@@ -354,6 +372,7 @@ class SOParser(BaseParser):
                     if n_sizes:
                         break
 
+            # Merge wrapped lines
             join_wrapped = _truthy(_get(hints, "text_fallback.join_wrapped_lines", "1"))
             try:
                 lookahead = int(_get(hints, "text_fallback.wrap_merge_window", 2))
@@ -363,10 +382,9 @@ class SOParser(BaseParser):
             if join_wrapped and n_sizes:
                 data_lines = _merge_wrapped_lines(data_lines, need_numbers, NUM, lookahead)
 
-            # --- Build/compile row regex
+            # Build/compile row regex
             line_rx_str = _get(hints, "text_fallback.line_regex")
             if isinstance(line_rx_str, str) and line_rx_str.strip():
-                # normalize any hardcoded \d-group patterns to NUM token
                 for v in [
                     r"\d{1,3}(?:,\d{3})*", r"\\d{1,3}(?:,\\d{3})*",
                     r"\d{1,3}(?:,\d{3})*(?:\.\d+)?", r"\\d{1,3}(?:,\\d{3})*(?:\.\\d+)?",
@@ -385,14 +403,14 @@ class SOParser(BaseParser):
                     parts.append(rf"\s*$")
                     LINE_RX = _safe_compile("".join(parts), re.I, "auto.line_regex")
 
-            # --- COLLECT RAW DATA (do not output yet) ---
-            raw_data = []  # List of (color, size, qty, style)
+            # Collect raw (color, size, qty, style)
+            raw_data: List[tuple] = []
 
             def collect(color: str, size: str, qty: Optional[float], style: str = ""):
                 if qty is not None and qty > 0:
                     raw_data.append((color, size, qty, style))
 
-            # PASS A: regex path
+            # Pass A: regex path
             if LINE_RX and n_sizes:
                 labels = size_labels if size_labels else [f"SZ{i}" for i in range(1, n_sizes + 1)]
                 for s in data_lines:
@@ -400,16 +418,12 @@ class SOParser(BaseParser):
                     if not m:
                         continue
                     gd = m.groupdict()
-                    rowid = (gd.get("rowid") or "").strip()
-                    rowid = _apply_cleanups(rowid, _get_list(hints, "rowid.cleanup_patterns"))
-
+                    rowid = _apply_cleanups((gd.get("rowid") or "").strip(), _get_list(hints, "rowid.cleanup_patterns"))
                     if must_match_split and SPLIT and not SPLIT.match(rowid):
                         continue
 
-                    qtys: List[Optional[float]] = []
-                    for i in range(1, n_sizes + 1):
-                        qtys.append(_to_number(gd.get(f"q{i}", ""), qty_primary, qty_fallback))
-
+                    qtys: List[Optional[float]] = [_to_number(gd.get(f"q{i}", ""), qty_primary, qty_fallback)
+                                                   for i in range(1, n_sizes + 1)]
                     if not any(q for q in qtys if q and q > 0):
                         continue
 
@@ -420,24 +434,24 @@ class SOParser(BaseParser):
                             if abs(sum_sizes - total) > tol:
                                 continue
 
-                    style = ""
-                    color = rowid
+                    style_val = ""
+                    color_val = rowid
                     if SPLIT:
                         ms = SPLIT.match(rowid)
                         if ms:
-                            style = (ms.group("style") or "").strip()
-                            color = (ms.group("color")  or "").strip()
+                            style_val = (ms.group("style") or "").strip()
+                            color_val = (ms.group("color") or "").strip()
                         elif must_match_split:
                             continue
 
-                    color = _apply_cleanups(color, _get_list(hints, "color.cleanup_patterns"))
-                    color = _extract_color(color, hints, default_rowid=rowid)
+                    color_val = _apply_cleanups(color_val, _get_list(hints, "color.cleanup_patterns"))
+                    color_val = _extract_color(color_val, hints, default_rowid=rowid)
 
                     for lbl, q in zip(labels, qtys):
                         if q and q > 0:
-                            collect(color, lbl, q, style=style)
+                            collect(color_val, lbl, q, style=style_val)
 
-            # PASS B: last-N fallback
+            # Pass B: last-N fallback
             if not raw_data and n_sizes:
                 labels = size_labels if size_labels else [f"SZ{i}" for i in range(1, n_sizes + 1)]
                 num_rx = _safe_compile(rf"({NUM})", 0, "tokenized.NUM") or re.compile(r"$^")
@@ -447,8 +461,8 @@ class SOParser(BaseParser):
                     if len(its) < need:
                         continue
 
-                    size_tokens = its[-need : -(1 if has_total else 0)] if has_total else its[-need:]
-                    total_tok   = its[-1] if has_total else None
+                    size_tokens = its[-need:-(1 if has_total else 0)] if has_total else its[-need:]
+                    total_tok = its[-1] if has_total else None
 
                     try:
                         sizes = [float(m.group(1).replace(",", "")) for m in size_tokens]
@@ -462,156 +476,114 @@ class SOParser(BaseParser):
                         continue
 
                     first_size_start = size_tokens[0].start()
-                    rowid = s[:first_size_start].rstrip()
-                    rowid = _apply_cleanups(rowid, _get_list(hints, "rowid.cleanup_patterns"))
-
+                    rowid = _apply_cleanups(s[:first_size_start].rstrip(), _get_list(hints, "rowid.cleanup_patterns"))
                     if must_match_split and SPLIT and not SPLIT.match(rowid):
                         continue
 
-                    style = ""
-                    color = rowid
+                    style_val = ""
+                    color_val = rowid
                     if SPLIT:
                         ms = SPLIT.match(rowid)
                         if ms:
-                            style = (ms.group("style") or "").strip()
-                            color = (ms.group("color")  or "").strip()
+                            style_val = (ms.group("style") or "").strip()
+                            color_val = (ms.group("color") or "").strip()
 
-                    color = _apply_cleanups(color, _get_list(hints, "color.cleanup_patterns"))
-                    color = _extract_color(color, hints, default_rowid=rowid)
+                    color_val = _apply_cleanups(color_val, _get_list(hints, "color.cleanup_patterns"))
+                    color_val = _extract_color(color_val, hints, default_rowid=rowid)
 
                     for lbl, q in zip(labels, sizes):
                         if q > 0:
-                            collect(color, lbl, q, style=style)
+                            collect(color_val, lbl, q, style=style_val)
 
-            # --- GROUP BY (style, color) AND BUILD ROWS ---
-            from collections import OrderedDict
-            color_groups = OrderedDict()
-            for color, size, qty, style in raw_data:
-                key = (style or "", color or "")
-                if key not in color_groups:
-                    color_groups[key] = []
-                color_groups[key].append((size, qty))
+            # Build child rows (all field names configurable)
+            rows_out: List[Dict[str, Any]] = []
+            line_item_val = li_start
 
-            rows: List[Dict] = []
-            line_item_counter = 1
+            # Pull meta values through configured meta_keys
+            meta_style = (meta.get(meta_keys["style"]) or "").strip()
+            meta_garment_item = (meta.get(meta_keys["garment_item"]) or "").strip()
+            meta_shipdate = (meta.get(meta_keys["shipment_date"]) or "").strip()
+            meta_order_no = (meta.get(meta_keys["order_no"]) or "").strip()
+            meta_customer = (meta.get(meta_keys["customer"]) or "").strip()
 
-            for (style, color), size_qty_list in color_groups.items():
-                line_item = line_item_counter * 10
-                line_item_counter += 1
+            for (style_val, color_val), size_qty_list in _group_color(raw_data).items():
+                # Row group gets a line_item (then increments by step)
+                current_line_item = str(line_item_val)
+                line_item_val += li_step
 
-                effective_style = style or meta.get("style") or ""
-                garment_item = (meta.get("garment_item") or "").strip()
-                shipment_date = (meta.get("shipment_date") or "").strip()
+                effective_style = style_val or meta_style
+
+                # Default UOM per config (kept in child row for mapping)
+                uom_val = default_uom
 
                 for size, qty in size_qty_list:
                     if qty is None or qty <= 0:
                         continue
 
-                    try:
-                        tolerance_pct = float(_get(hints, "item.tolerance_percent", "2"))
-                    except Exception:
-                        tolerance_pct = 2.0
-
                     order_qty = qty
                     final_qty = math.ceil(order_qty * (1 + tolerance_pct / 100.0))
 
-                    item_code_fmt = _get(hints, "item.item_code_format", "FG-{style}-{color}")
+                    # Build item_code from format (fully configurable)
                     try:
                         item_code_raw = item_code_fmt.format(
-                            style=effective_style.replace(" ", "") if effective_style else "",
-                            color=color.replace(" ", "") if color else "",
-                            order_no=(meta.get("order_no") or "").strip(),
-                            customer=(meta.get("customer") or "").strip(),
+                            style=(effective_style or "").replace(" ", ""),
+                            color=(color_val or "").replace(" ", ""),
+                            order_no=meta_order_no,
+                            customer=meta_customer,
                         )
                         item_code = _sanitize_code(item_code_raw)
                     except Exception:
-                        item_code = _sanitize_code(f"FG-{effective_style}-{color}")
+                        item_code = _sanitize_code(f"{effective_style}-{color_val}")
 
-                    rows.append({
-                        "item_code": item_code,
-                        "item_name": garment_item or effective_style or item_code,
-                        "order_qty": order_qty,
-                        "qty": final_qty,
-                        "tolerance": tolerance_pct,
-                        "rate": None,
-                        "warehouse": None,
-                        "shipment_date": shipment_date,
-                        "color": color,
-                        "Size": size,
+                    # Build item_name using first non-empty from the configured order
+                    name_candidates = {
+                        "garment_item": meta_garment_item,
                         "style": effective_style,
-                        "line_item": str(line_item),  # ← Incrementing by color group
+                        "item_code": item_code,
+                    }
+                    item_name = ""
+                    for key in item_name_order:
+                        v = name_candidates.get(key, "")
+                        if v:
+                            item_name = v
+                            break
+
+                    rows_out.append({
+                        key_item_code: item_code,
+                        key_item_name: item_name or item_code,
+                        key_order_qty: order_qty,
+                        key_qty: final_qty,
+                        key_tolerance: tolerance_pct,
+                        key_uom: uom_val,
+                        key_ex_fty: "",
+                        key_shipdate: meta_shipdate,
+                        key_color: color_val,
+                        key_size: size,
+                        key_style: effective_style,
+                        key_line_item: current_line_item,
                     })
 
-            if debug_on:
-                _elog("ReaderX SO Parser Debug", {
-                    "n_sizes": n_sizes,
-                    "size_labels": size_labels,
-                    "has_total": has_total,
-                    "must_match_split": must_match_split,
-                    "ignored_tokens": ignored_tokens,
-                    "line_regex": _get(hints, "text_fallback.line_regex"),
-                    "sample_lines": nonempty_lines[:20],
-                })
+            # Success log
+            _elog("ReaderX SO Parser Summary", {
+                "pdf_path": pdf_path,
+                "sizes_detected": n_sizes,
+                "size_labels": size_labels,
+                "lines_total": len(nonempty_lines),
+                "lines_after_filter": len(data_lines),
+                "raw_data_count": len(raw_data),
+                "rows_out_count": len(rows_out),
+                "meta_present": sorted([k for k, v in meta.items() if v]),
+                "output_keys": {
+                    "color": key_color, "size": key_size, "qty": key_qty, "order_qty": key_order_qty,
+                    "item_code": key_item_code, "item_name": key_item_name, "tolerance": key_tolerance,
+                    "uom": key_uom, "ex_fty_date": key_ex_fty, "shipment_date": key_shipdate,
+                    "style": key_style, "line_item": key_line_item
+                },
+                "meta_keys": meta_keys,
+                "sample_rows": rows_out[:3],
+            })
 
-            placeholder = _get(hints, "empty_rows_placeholder", "No matrix parsed.")
-            if not rows:
-                _elog("ReaderX SO Parser: No rows parsed", {
-                    "n_sizes": n_sizes,
-                    "size_labels": size_labels,
-                    "has_total": has_total,
-                    "must_match_split": must_match_split,
-                    "ignored_tokens": ignored_tokens,
-                    "line_regex": _get(hints, "text_fallback.line_regex"),
-                    "sample_lines": nonempty_lines[:20],
-                })
-                rows = [{
-                    "item_code": "",
-                    "desc": placeholder,
-                    "qty": "",
-                    key_color: "",
-                    key_size:  "",
-                    key_qty:   "",
-                }]
-
-            # --- POST-PROCESS: Sparse format (parent fields only in first row) ---
-            sparse_rows = []
-            if rows:
-                parent_fields = [
-                    "Sales Order No",
-                    "Customer",
-                    "Order Type",
-                    "FOB",
-                    "Company",
-                    "Currency",
-                    "Set Source Warehouse",
-                    "Delivery Date"
-                ]
-                parent_values = {
-                    "Sales Order No": meta.get("order_no") or "",
-                    "Customer": meta.get("customer") or "",
-                    "Order Type": meta.get("order_type") or "Sales",
-                    "FOB": meta.get("fob") or "200",
-                    "Company": meta.get("company") or "CognitionX Logic India Private Limited",
-                    "Currency": meta.get("currency") or "INR",
-                    "Set Source Warehouse": meta.get("source_warehouse") or "Finished Goods - CA",
-                    "Delivery Date": meta.get("shipment_date") or "",
-                }
-
-                # First row: child + parent
-                first_row = rows[0].copy()
-                first_row.update(parent_values)
-                sparse_rows.append(first_row)
-
-                # Subsequent rows: child only (parent = "")
-                for row in rows[1:]:
-                    sparse_row = row.copy()
-                    for field in parent_fields:
-                        sparse_row[field] = ""
-                    sparse_rows.append(sparse_row)
-            else:
-                sparse_rows = rows
-
-            return {"meta": meta, "rows": sparse_rows}
+            return {"meta": meta, "rows": rows_out}
 
         except Exception:
             if frappe and hasattr(frappe, "get_traceback"):
