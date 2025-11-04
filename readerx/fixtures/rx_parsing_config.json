@@ -302,14 +302,7 @@
    },
    {
     "hint_key": "regex.row_split",
-    "hint_value": "^\\s*(?P<sty>[^-\\n]+)\\s*-\\s*(?P<color>[^-\\n]+)\\s*-\\s*(?P<tail>.+?)\\s*$",
-    "parent": "SO-Format-brand-1",
-    "parentfield": "column_hint_rows",
-    "parenttype": "RX Parsing Config"
-   },
-   {
-    "hint_key": "output_keys.qty",
-    "hint_value": "Line Item Quantity",
+    "hint_value": "^\\s*(?P&lt;sty&gt;[^-\\n]+)\\s*-\\s*(?P&lt;color&gt;[^-\\n]+)\\s*-\\s*(?P&lt;tail&gt;.+?)\\s*$",
     "parent": "SO-Format-brand-1",
     "parentfield": "column_hint_rows",
     "parenttype": "RX Parsing Config"
@@ -470,7 +463,7 @@
    },
    {
     "hint_key": "color.extract_regex",
-    "hint_value": "[\"(?:^|\\])\\s*(?P<color>[A-Za-z][A-Za-z\\s/\\-()]{1,})$\"]",
+    "hint_value": "[\"(?:^|\\])\\s*(?P&lt;color&gt;[A-Za-z][A-Za-z\\s/\\-()]{1,})$\"]",
     "parent": "SO-Format-brand-1",
     "parentfield": "column_hint_rows",
     "parenttype": "RX Parsing Config"
@@ -655,7 +648,7 @@
   "keyword_rows": [],
   "layout_type": "matrix",
   "matrix_hint_rows": [],
-  "modified": "2025-10-30 17:24:17.557545",
+  "modified": "2025-11-04 21:08:24.016863",
   "name": "SO-Format-brand-1",
   "naming_series": "PC.-.{doc_kind}.-.{company}.-.{format_label}.-.##",
   "taxonomy": "SO-GENERIC-brand-1"

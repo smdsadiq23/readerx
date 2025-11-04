@@ -532,8 +532,13 @@ class SOParser(BaseParser):
                     if qty is None or qty <= 0:
                         continue
 
-                    order_qty = qty
-                    final_qty = math.ceil(order_qty * (1 + tolerance_pct / 100.0))
+                    final_qty = qty
+                    # Reverse tolerance: derive original order quantity
+                    if tolerance_pct >= 0:
+                        order_qty = final_qty / (1 + tolerance_pct / 100.0)
+                    else:
+                        # Handle negative tolerance (rare, but safe)
+                        order_qty = final_qty / (1 + tolerance_pct / 100.0)
 
                     # Build item_code from format (fully configurable)
                     try:
