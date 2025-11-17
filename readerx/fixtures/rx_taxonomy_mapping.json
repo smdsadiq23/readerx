@@ -165,18 +165,60 @@
   "is_active": 1,
   "manual_child_default_rows": [
    {
+    "fieldname": "item_group",
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "manual_child_default_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "value": "Finished Goods"
+   },
+   {
+    "fieldname": "stock_uom",
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "manual_child_default_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "value": "Nos"
+   },
+   {
+    "fieldname": "season",
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "manual_child_default_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "value": "WA"
+   },
+   {
+    "fieldname": "construction_type",
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "manual_child_default_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "value": "Cut to Pack"
+   },
+   {
+    "fieldname": "size_filter",
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "manual_child_default_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "value": "Apparel"
+   },
+   {
+    "fieldname": "size_standard",
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "manual_child_default_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "value": "Asia"
+   },
+   {
+    "fieldname": "material_composition",
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "manual_child_default_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "value": "100% Cotton"
+   },
+   {
     "fieldname": "is_manual_code_generation",
     "parent": "ITEM-GENERIC-brand-1",
     "parentfield": "manual_child_default_rows",
     "parenttype": "RX Taxonomy Mapping",
     "value": "1"
-   },
-   {
-    "fieldname": "company",
-    "parent": "ITEM-GENERIC-brand-1",
-    "parentfield": "manual_child_default_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "value": "CognitionX Logic India Private Limited"
    },
    {
     "fieldname": "strategic_business_unit",
@@ -186,6 +228,13 @@
     "value": "Iridescent Apparels Pvt Ltd"
    },
    {
+    "fieldname": "company",
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "manual_child_default_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "value": "CognitionX Logic India Private Limited"
+   },
+   {
     "fieldname": "factory_business_unit",
     "parent": "ITEM-GENERIC-brand-1",
     "parentfield": "manual_child_default_rows",
@@ -193,58 +242,8 @@
     "value": "IRI - Unit 1"
    }
   ],
-  "manual_parent_default_rows": [
-   {
-    "fieldname": "item_group",
-    "parent": "ITEM-GENERIC-brand-1",
-    "parentfield": "manual_parent_default_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "value": "Finished Goods"
-   },
-   {
-    "fieldname": "uom",
-    "parent": "ITEM-GENERIC-brand-1",
-    "parentfield": "manual_parent_default_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "value": "Nos"
-   },
-   {
-    "fieldname": "season",
-    "parent": "ITEM-GENERIC-brand-1",
-    "parentfield": "manual_parent_default_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "value": "WA"
-   },
-   {
-    "fieldname": "construction_type",
-    "parent": "ITEM-GENERIC-brand-1",
-    "parentfield": "manual_parent_default_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "value": "Cut to Pack"
-   },
-   {
-    "fieldname": "size_filter",
-    "parent": "ITEM-GENERIC-brand-1",
-    "parentfield": "manual_parent_default_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "value": "Apparel"
-   },
-   {
-    "fieldname": "size_standard",
-    "parent": "ITEM-GENERIC-brand-1",
-    "parentfield": "manual_parent_default_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "value": "Asia"
-   },
-   {
-    "fieldname": "material_composition",
-    "parent": "ITEM-GENERIC-brand-1",
-    "parentfield": "manual_parent_default_rows",
-    "parenttype": "RX Taxonomy Mapping",
-    "value": "100% Cotton"
-   }
-  ],
-  "modified": "2025-11-17 15:49:50.352530",
+  "manual_parent_default_rows": [],
+  "modified": "2025-11-17 22:44:43.446273",
   "name": "ITEM-GENERIC-brand-1",
   "naming_series": "TM.-.{doc_kind}.-.{company}.-.##",
   "notes": null,
@@ -400,7 +399,7 @@
     "parent": "SO-GENERIC-brand-1",
     "parentfield": "manual_child_default_rows",
     "parenttype": "RX Taxonomy Mapping",
-    "value": "2"
+    "value": "3"
    },
    {
     "fieldname": "ex_fty_date",
@@ -461,7 +460,7 @@
     "value": "IRI - Unit 1"
    }
   ],
-  "modified": "2025-11-17 14:55:55.526043",
+  "modified": "2025-11-17 20:26:52.748547",
   "name": "SO-GENERIC-brand-1",
   "naming_series": "TM.-.{doc_kind}.-.{company}.-.##",
   "notes": null,

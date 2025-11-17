@@ -266,8 +266,8 @@ class SOParser(BaseParser):
             key_item_code = _get(out_keys, "item_code", "item_code")
             key_item_name = _get(out_keys, "item_name", "item_name")
             key_tolerance = _get(out_keys, "tolerance", "tolerance")
-            key_uom = _get(out_keys, "uom", "uom")
-            key_ex_fty = _get(out_keys, "ex_fty_date", "ex_fty_date")
+            # key_uom = _get(out_keys, "uom", "uom")
+            # key_ex_fty = _get(out_keys, "ex_fty_date", "ex_fty_date")
             key_shipdate = _get(out_keys, "shipment_date", "shipment_date")
             key_style = _get(out_keys, "style", "style")
             key_line_item = _get(out_keys, "line_item", "line_item")
@@ -275,7 +275,7 @@ class SOParser(BaseParser):
             # Item naming/format configs
             item_code_fmt = _get(hints, "item.item_code_format", "FG-{style}-{color}")
             item_name_order = _get_list(hints, "item.item_name_order") or ["garment_item", "style", "item_code"]
-            default_uom = _get(hints, "item.default_uom", None)
+            # default_uom = _get(hints, "item.default_uom", None)
 
             # Tolerance & numbering configs
             try:
@@ -526,7 +526,7 @@ class SOParser(BaseParser):
                 line_item_val += li_step
 
                 effective_style = style_val or meta_style
-                uom_val = default_uom
+                # uom_val = default_uom
 
                 for size, qty in size_qty_list:
                     if qty is None or qty <= 0:
@@ -571,8 +571,8 @@ class SOParser(BaseParser):
                         key_order_qty: order_qty,
                         key_qty: final_qty,
                         key_tolerance: tolerance_pct,
-                        key_uom: uom_val,
-                        key_ex_fty: "",
+                        # key_uom: uom_val,
+                        # key_ex_fty: "",
                         key_shipdate: meta_shipdate,
                         key_color: color_val,
                         key_size: size,
@@ -593,7 +593,7 @@ class SOParser(BaseParser):
                 "output_keys": {
                     "color": key_color, "size": key_size, "qty": key_qty, "order_qty": key_order_qty,
                     "item_code": key_item_code, "item_name": key_item_name, "tolerance": key_tolerance,
-                    "uom": key_uom, "ex_fty_date": key_ex_fty, "shipment_date": key_shipdate,
+                    "shipment_date": key_shipdate,
                     "style": key_style, "line_item": key_line_item
                 },
                 "meta_keys": meta_keys,

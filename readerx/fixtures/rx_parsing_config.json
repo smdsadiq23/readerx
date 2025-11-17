@@ -233,13 +233,6 @@
     "parenttype": "RX Parsing Config"
    },
    {
-    "hint_key": "item.tolerance_percent",
-    "hint_value": "2",
-    "parent": "SO-Format-brand-1",
-    "parentfield": "column_hint_rows",
-    "parenttype": "RX Parsing Config"
-   },
-   {
     "hint_key": "regex.row_split_groups",
     "hint_value": "{\"style\":\"sty\",\"color\":\"color\"}",
     "parent": "SO-Format-brand-1",
@@ -412,7 +405,7 @@
   "keyword_rows": [],
   "layout_type": "matrix",
   "matrix_hint_rows": [],
-  "modified": "2025-11-17 14:48:55.650013",
+  "modified": "2025-11-18 00:00:19.211076",
   "name": "SO-Format-brand-1",
   "naming_series": "PC.-.{doc_kind}.-.{company}.-.{format_label}.-.##",
   "taxonomy": "SO-GENERIC-brand-1"
@@ -661,21 +654,21 @@
     "parent": "ITEM-Format-brand-1",
     "parentfield": "export_header_rows",
     "parenttype": "RX Parsing Config",
-    "position": 0
+    "position": 23
    },
    {
     "header_label": "Strategic Business Unit",
     "parent": "ITEM-Format-brand-1",
     "parentfield": "export_header_rows",
     "parenttype": "RX Parsing Config",
-    "position": 0
+    "position": 24
    },
    {
     "header_label": "Factory Business Unit",
     "parent": "ITEM-Format-brand-1",
     "parentfield": "export_header_rows",
     "parenttype": "RX Parsing Config",
-    "position": 0
+    "position": 25
    }
   ],
   "format_label": "brand-1",
@@ -683,7 +676,7 @@
   "keyword_rows": [],
   "layout_type": "matrix",
   "matrix_hint_rows": [],
-  "modified": "2025-11-17 15:48:38.914442",
+  "modified": "2025-11-17 17:09:11.755198",
   "name": "ITEM-Format-brand-1",
   "naming_series": "PC.-.{doc_kind}.-.{company}.-.{format_label}.-.##",
   "taxonomy": "ITEM-GENERIC-brand-1"

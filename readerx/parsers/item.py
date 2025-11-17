@@ -257,18 +257,18 @@ class ItemParser(BaseParser):
             out_keys = _get(hints, "output_keys", {}) or {}
             k_item_code   = _get(out_keys, "item_code", "item_code")
             k_item_name   = _get(out_keys, "item_name", "item_name")
-            k_item_group  = _get(out_keys, "item_group", "item_group")
-            k_stock_uom   = _get(out_keys, "stock_uom", "stock_uom")
+            # k_item_group  = _get(out_keys, "item_group", "item_group")
+            # k_stock_uom   = _get(out_keys, "stock_uom", "stock_uom")
             k_style       = _get(out_keys, "style", "style_master")
             k_color_name  = _get(out_keys, "color_name", "colour_name")
             k_color_code  = _get(out_keys, "color_code", "colour_code")
             k_brand       = _get(out_keys, "brand", "brand")
             k_gender      = _get(out_keys, "gender", "gender")
-            k_season      = _get(out_keys, "season", "season")
-            k_construction= _get(out_keys, "construction_type", "construction_type")
-            k_size_filter = _get(out_keys, "size_filter", "size_filter")
-            k_size_std    = _get(out_keys, "size_standard", "size_standard")
-            k_material    = _get(out_keys, "material_composition", "material_composition")
+            # k_season      = _get(out_keys, "season", "season")
+            # k_construction= _get(out_keys, "construction_type", "construction_type")
+            # k_size_filter = _get(out_keys, "size_filter", "size_filter")
+            # k_size_std    = _get(out_keys, "size_standard", "size_standard")
+            # k_material    = _get(out_keys, "material_composition", "material_composition")
             # context keys (handy for mapping later)
             k_order_no    = _get(out_keys, "order_no", "order_no")
             k_customer    = _get(out_keys, "customer", "customer")
@@ -276,13 +276,13 @@ class ItemParser(BaseParser):
 
             # --- Item default values (configurable)
             item_code_fmt = _get(hints, "item.item_code_format", "FG-{style}-{color}")
-            default_item_group = _get(hints, "item.item_group", "Finished Goods")
-            default_stock_uom  = _get(hints, "item.stock_uom", "Nos")
-            default_season     = _get(hints, "item.season", "WA")
-            default_construction = _get(hints, "item.construction_type", "Cut to Pack")
-            default_size_filter  = _get(hints, "item.size_filter", "Apparel")
-            default_size_std     = _get(hints, "item.size_standard", "Asia")
-            default_material     = _get(hints, "item.material_composition", "100% Cotton")
+            # default_item_group = _get(hints, "item.item_group", "Finished Goods")
+            # default_stock_uom  = _get(hints, "item.stock_uom", "Nos")
+            # default_season     = _get(hints, "item.season", "WA")
+            # default_construction = _get(hints, "item.construction_type", "Cut to Pack")
+            # default_size_filter  = _get(hints, "item.size_filter", "Apparel")
+            # default_size_std     = _get(hints, "item.size_standard", "Asia")
+            # default_material     = _get(hints, "item.material_composition", "100% Cotton")
 
             # --- Dates
             in_fmt  = _get(hints, "input_date_format", "%d/%m/%Y")
@@ -556,18 +556,18 @@ class ItemParser(BaseParser):
                 row = {
                     k_item_code: code,
                     k_item_name: (garment_item or style_master or code),
-                    k_item_group: default_item_group,
-                    k_stock_uom: default_stock_uom,
+                    # k_item_group: default_item_group,
+                    # k_stock_uom: default_stock_uom,
                     k_style: style_master,
                     k_color_name: color_name,
                     k_color_code: color_code,
                     k_brand: customer,
                     k_gender: gender,
-                    k_season: default_season,
-                    k_construction: default_construction,
-                    k_size_filter: default_size_filter,
-                    k_size_std: default_size_std,
-                    k_material: default_material,
+                    # k_season: default_season,
+                    # k_construction: default_construction,
+                    # k_size_filter: default_size_filter,
+                    # k_size_std: default_size_std,
+                    # k_material: default_material,
                     # context for downstream mapping:
                     k_order_no: order_no,
                     k_customer: customer,

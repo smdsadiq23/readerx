@@ -95,13 +95,13 @@
    "fieldname": "manual_parent_values",
    "fieldtype": "Table",
    "label": "Manual Parent Values",
-   "options": "RX Manual Value"
+   "options": "RX Parent Manual Value"
   },
   {
    "fieldname": "manual_child_values",
    "fieldtype": "Table",
    "label": "Manual Child Values",
-   "options": "RX Manual Value"
+   "options": "RX Child Manual Value"
   },
   {
    "fieldname": "section_rows",
@@ -127,7 +127,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-23 13:23:56.984655",
+ "modified": "2025-11-17 22:01:22.236269",
  "modified_by": "Administrator",
  "module": "ReaderX",
  "name": "RX Parsed Document",
