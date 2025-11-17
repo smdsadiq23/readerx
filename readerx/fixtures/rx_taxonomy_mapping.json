@@ -105,6 +105,27 @@
     "parenttype": "RX Taxonomy Mapping",
     "source_key": "gender",
     "target_label": "Gender"
+   },
+   {
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "child_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "company",
+    "target_label": "Business Unit"
+   },
+   {
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "child_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "strategic_business_unit",
+    "target_label": "Strategic Business Unit"
+   },
+   {
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "child_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "factory_business_unit",
+    "target_label": "Factory Business Unit"
    }
   ],
   "company": "CognitionX Logic India Private Limited",
@@ -149,6 +170,27 @@
     "parentfield": "manual_child_default_rows",
     "parenttype": "RX Taxonomy Mapping",
     "value": "1"
+   },
+   {
+    "fieldname": "company",
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "manual_child_default_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "value": "CognitionX Logic India Private Limited"
+   },
+   {
+    "fieldname": "strategic_business_unit",
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "manual_child_default_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "value": "Iridescent Apparels Pvt Ltd"
+   },
+   {
+    "fieldname": "factory_business_unit",
+    "parent": "ITEM-GENERIC-brand-1",
+    "parentfield": "manual_child_default_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "value": "IRI - Unit 1"
    }
   ],
   "manual_parent_default_rows": [
@@ -202,7 +244,7 @@
     "value": "100% Cotton"
    }
   ],
-  "modified": "2025-10-30 17:14:53.356880",
+  "modified": "2025-11-17 15:49:50.352530",
   "name": "ITEM-GENERIC-brand-1",
   "naming_series": "TM.-.{doc_kind}.-.{company}.-.##",
   "notes": null,
@@ -403,9 +445,23 @@
     "parentfield": "manual_parent_default_rows",
     "parenttype": "RX Taxonomy Mapping",
     "value": "Finished Goods - CA"
+   },
+   {
+    "fieldname": "strategic_business_unit",
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "manual_parent_default_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "value": "Iridescent Apparels Pvt Ltd"
+   },
+   {
+    "fieldname": "factory_business_unit",
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "manual_parent_default_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "value": "IRI - Unit 1"
    }
   ],
-  "modified": "2025-11-04 21:03:39.350304",
+  "modified": "2025-11-17 14:55:55.526043",
   "name": "SO-GENERIC-brand-1",
   "naming_series": "TM.-.{doc_kind}.-.{company}.-.##",
   "notes": null,
@@ -443,7 +499,21 @@
     "parentfield": "parent_map_rows",
     "parenttype": "RX Taxonomy Mapping",
     "source_key": "company",
-    "target_label": "Company"
+    "target_label": "Business Unit"
+   },
+   {
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "parent_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "strategic_business_unit",
+    "target_label": "Strategic Business Unit"
+   },
+   {
+    "parent": "SO-GENERIC-brand-1",
+    "parentfield": "parent_map_rows",
+    "parenttype": "RX Taxonomy Mapping",
+    "source_key": "factory_business_unit",
+    "target_label": "Factory Business Unit"
    },
    {
     "parent": "SO-GENERIC-brand-1",
