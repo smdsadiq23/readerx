@@ -383,6 +383,11 @@ class SOParser(BaseParser):
                     meta[k] = (_norm_date(val, in_fmt, out_fmt)
                                if k in {"transaction_date", "posting_date", "delivery_date", "shipment_date"}
                                else val.strip())
+                    
+            # --- Clean up garment_item if needed (same as Item parser)
+            garment_cleanup_patterns = _get_list(hints, "garment_item.cleanup_patterns")
+            if garment_cleanup_patterns and "garment_item" in meta and meta["garment_item"]:
+                meta["garment_item"] = _apply_cleanups(meta["garment_item"], garment_cleanup_patterns)                    
 
             # Size labels
             size_labels_cfg = _get_list(hints, "text_fallback.size_labels")
