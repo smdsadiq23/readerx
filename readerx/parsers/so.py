@@ -239,6 +239,51 @@ def _split_groups(ms: re.Match, hints: Dict[str, Any], fallback_rowid: str) -> (
     return style_val, color_val
 
 
+def _extract_tolerance_from_taxonomy_mapping(cfg: dict) -> float:
+    """Extract tolerance value from taxonomy mapping structure."""
+    tolerance_value = None
+    
+    # Try multiple approaches to extract tolerance
+    
+    # Approach 1: manual_child_defaults might be a JSON string
+    manual_child_defaults = cfg.get("manual_child_defaults")
+    if isinstance(manual_child_defaults, str):
+        try:
+            parsed_defaults = json.loads(manual_child_defaults)
+            if isinstance(parsed_defaults, list):
+                for item in parsed_defaults:
+                    if isinstance(item, dict) and item.get("fieldname") == "tolerance":
+                        tolerance_value = item.get("value")
+                        break
+            elif isinstance(parsed_defaults, dict):
+                tolerance_value = parsed_defaults.get("tolerance")
+        except (json.JSONDecodeError, TypeError):
+            pass
+    
+    # Approach 2: manual_child_defaults is already a list/dict
+    elif isinstance(manual_child_defaults, list):
+        for item in manual_child_defaults:
+            if isinstance(item, dict) and item.get("fieldname") == "tolerance":
+                tolerance_value = item.get("value")
+                break
+    elif isinstance(manual_child_defaults, dict):
+        tolerance_value = manual_child_defaults.get("tolerance")
+    
+    # Approach 3: Check if tolerance is directly in cfg
+    if tolerance_value is None:
+        tolerance_value = cfg.get("tolerance")
+    
+    # Convert to float
+    if tolerance_value is not None:
+        try:
+            return float(tolerance_value)
+        except (ValueError, TypeError):
+            pass
+    
+    # Final fallback
+    return 2.0
+
+
 # ---------- parser ----------
 class SOParser(BaseParser):
     key = "so"
@@ -247,6 +292,9 @@ class SOParser(BaseParser):
         try:
             hints: Dict[str, Any] = cfg.get("column_hints_json") or {}
             header_rx: Dict[str, str] = cfg.get("header_regex_json") or {}
+            
+            # Get tolerance from taxonomy mapping structure with debugging
+            tolerance_pct = _extract_tolerance_from_taxonomy_mapping(cfg)
 
             # Allow configurable meta keys referenced by child rows / code formats
             meta_keys = {
@@ -277,11 +325,7 @@ class SOParser(BaseParser):
             item_name_order = _get_list(hints, "item.item_name_order") or ["garment_item", "style", "item_code"]
             # default_uom = _get(hints, "item.default_uom", None)
 
-            # Tolerance & numbering configs
-            try:
-                tolerance_pct = float(_get(hints, "item.tolerance_percent", "2"))
-            except Exception:
-                tolerance_pct = 2.0
+            # Line item numbering configs
             try:
                 li_start = int(_get(hints, "line_item.start", "10"))
             except Exception:
@@ -532,8 +576,8 @@ class SOParser(BaseParser):
                     if qty is None or qty <= 0:
                         continue
 
+                    # Apply tolerance calculation using external tolerance_pct
                     final_qty = qty
-                    # Reverse tolerance: derive original order quantity
                     if tolerance_pct >= 0:
                         order_qty = final_qty / (1 + tolerance_pct / 100.0)
                     else:
@@ -570,7 +614,7 @@ class SOParser(BaseParser):
                         key_item_name: item_name or item_code,
                         key_order_qty: order_qty,
                         key_qty: final_qty,
-                        key_tolerance: tolerance_pct,
+                        key_tolerance: tolerance_pct,  # Include tolerance in output
                         # key_uom: uom_val,
                         # key_ex_fty: "",
                         key_shipdate: meta_shipdate,
@@ -589,6 +633,7 @@ class SOParser(BaseParser):
                 "lines_after_filter": len(data_lines),
                 "raw_data_count": len(raw_data),
                 "rows_out_count": len(rows_out),
+                "tolerance_percent_used": tolerance_pct,
                 "meta_present": sorted([k for k, v in meta.items() if v]),
                 "output_keys": {
                     "color": key_color, "size": key_size, "qty": key_qty, "order_qty": key_order_qty,
