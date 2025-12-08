@@ -284,6 +284,20 @@ def _extract_tolerance_from_taxonomy_mapping(cfg: dict) -> float:
     return 2.0
 
 
+# add near other helpers
+def _name_to_domain_email(name: str, domain: str = "iapl.com") -> str:
+    if not name:
+        return ""
+    raw = name.strip().lower()
+    # keep letters, digits, dot, underscore, hyphen; turn spaces into a single dot
+    raw = re.sub(r"\s+", ".", raw)
+    raw = re.sub(r"[^a-z0-9._\-]", "", raw)
+    # if it already looks like an email, just return lowercased
+    if "@" in raw:
+        return raw
+    return f"{raw}@{domain}"
+
+
 # ---------- parser ----------
 class SOParser(BaseParser):
     key = "so"
@@ -380,9 +394,13 @@ class SOParser(BaseParser):
                     meta[k] = None
                 else:
                     val = m.group(1) if m.lastindex else m.group(0)
-                    meta[k] = (_norm_date(val, in_fmt, out_fmt)
-                               if k in {"transaction_date", "posting_date", "delivery_date", "shipment_date"}
-                               else val.strip())
+                    if k in {"transaction_date", "posting_date", "delivery_date", "shipment_date"}:
+                        meta[k] = _norm_date(val, in_fmt, out_fmt)
+                    elif k == "merchandiser":
+                        # <<< ensure lowercase and append @iapl.com >>>
+                        meta[k] = _name_to_domain_email(val, "iapl.com")
+                    else:
+                        meta[k] = val.strip()
                     
             # --- Clean up garment_item if needed (same as Item parser)
             garment_cleanup_patterns = _get_list(hints, "garment_item.cleanup_patterns")
