@@ -150,26 +150,78 @@ def _sizes_from_header_block(lines: List[str], header_key: str = "Color/Size", t
     """Find size labels near the 'Color/Size' header (same line or next line)."""
     H = header_key.lower()
     T = total_key.lower()
+    
     for i, ln in enumerate(lines):
         s = (ln or "").strip()
         low = s.lower()
-        if H in low:
-            hpos = low.find(H) + len(H)
-            same = re.sub(r"\[[^\]]*\]", "", s[hpos:]).strip()
-            same_low = same.lower()
-            if T in same_low:
-                same = same[: same_low.index(T)].strip()
-            toks = [t for t in same.split() if t]
-            if 2 <= len(toks) <= 16:
-                return toks
-            if i + 1 < len(lines):
-                nxt = re.sub(r"\[[^\]]*\]", "", (lines[i + 1] or "").strip())
-                nxt_low = nxt.lower()
-                if T in nxt_low:
-                    nxt = nxt[: nxt_low.index(T)].strip()
-                toks2 = [t for t in nxt.split() if t]
-                if 2 <= len(toks2) <= 16:
-                    return toks2
+        if H not in low:
+            continue
+            
+        # Extract text after the header key
+        hpos = low.find(H) + len(H)
+        same = re.sub(r"\[[^\]]*\]", "", s[hpos:]).strip()
+        same_low = same.lower()
+        
+        # Remove "Total" if present
+        if T in same_low:
+            same = same[: same_low.index(T)].strip()
+        
+        # Smart tokenization: merge tokens that look like compound sizes
+        tokens = same.split()
+        merged = []
+        j = 0
+        while j < len(tokens):
+            current = tokens[j]
+            # Check if next token is a unit/qualifier (yrs, years, months, etc)
+            if j + 1 < len(tokens) and tokens[j + 1].lower() in ['yrs', 'years', 'yr', 'months', 'mos', 'mo']:
+                merged.append(f"{current} {tokens[j + 1]}")
+                j += 2
+            else:
+                merged.append(current)
+                j += 1
+        
+        # Valid size labels should:
+        # 1. Have 2-16 items
+        # 2. Not contain common non-size words
+        invalid_keywords = ['iridescent', 'apparels', 'pvt', 'ltd', 'gstin', 'company', 'customer']
+        if 2 <= len(merged) <= 16:
+            # Check if any token contains invalid keywords
+            has_invalid = any(
+                any(keyword in token.lower() for keyword in invalid_keywords)
+                for token in merged
+            )
+            if not has_invalid:
+                return merged
+        
+        # Try next line if same line didn't work
+        if i + 1 < len(lines):
+            nxt = re.sub(r"\[[^\]]*\]", "", (lines[i + 1] or "").strip())
+            nxt_low = nxt.lower()
+            if T in nxt_low:
+                nxt = nxt[: nxt_low.index(T)].strip()
+            
+            # Same smart tokenization for next line
+            tokens2 = nxt.split()
+            merged2 = []
+            k = 0
+            while k < len(tokens2):
+                current = tokens2[k]
+                if k + 1 < len(tokens2) and tokens2[k + 1].lower() in ['yrs', 'years', 'yr', 'months', 'mos', 'mo']:
+                    merged2.append(f"{current} {tokens2[k + 1]}")
+                    k += 2
+                else:
+                    merged2.append(current)
+                    k += 1
+            
+            if 2 <= len(merged2) <= 16:
+                # Check if any token contains invalid keywords
+                has_invalid2 = any(
+                    any(keyword in token.lower() for keyword in invalid_keywords)
+                    for token in merged2
+                )
+                if not has_invalid2:
+                    return merged2
+    
     return []
 
 
